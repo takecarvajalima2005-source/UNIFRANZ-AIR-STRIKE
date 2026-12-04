@@ -1,0 +1,13 @@
+Sprites del nivel 2 (Santa Cruz) — ya incluidos.
+
+El código carga automáticamente desde esta carpeta:
+
+  Enemies/alien_boss      -> jefe alien (el grande de la hoja de sprites)
+  Enemies/alien_minion_*  -> aliados pequeños (se elige una variante al azar)
+  Enemies/alien_shot      -> mini rayos y disparos del jefe
+
+Los PNG ya vienen recortados, con fondo transparente e importados como
+Sprite (2D and UI), Pixels Per Unit = 100 y Pivot = Center.
+
+El script Editor/EnemySpriteImporter.cs vuelve a aplicar esa configuración
+si se reimportan o se agregan sprites nuevos en esta carpeta.
