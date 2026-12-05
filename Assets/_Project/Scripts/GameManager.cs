@@ -141,6 +141,10 @@ namespace Shmup {
                 gameObject.AddComponent<SnowEffect>();
             }
 
+            if (Level == 4 && GetComponent<Level4Director>() == null) {
+                gameObject.AddComponent<Level4Director>();
+            }
+
             // Botones de pausa, play y sonido de disparo.
             if (GetComponent<GameControlsHUD>() == null) {
                 gameObject.AddComponent<GameControlsHUD>();
