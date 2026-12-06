@@ -59,7 +59,10 @@ namespace Shmup {
             }
 
             foreach (UnifranzPlaneSpawner banner in FindObjectsOfType<UnifranzPlaneSpawner>()) {
-                if (banner != null) banner.enabled = false;
+                if (banner != null) {
+                    banner.enabled = false;
+                    Destroy(banner); // also stops its spawn coroutine
+                }
             }
 
             // Elimina cualquier enemigo que hubiera quedado en escena.

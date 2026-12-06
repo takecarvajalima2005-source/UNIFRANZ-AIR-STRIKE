@@ -137,8 +137,8 @@ namespace Shmup {
                 gameObject.AddComponent<Level2Director>();
             }
 
-            // Nivel 3: El Alto, intro con temblor y drones, y Godzilla de jefe.
-            if (Level == 3 && GetComponent<Level3Director>() == null) {
+            // Nivel 7 (Santa Cruz): Godzilla.
+            if (Level == 7 && GetComponent<Level3Director>() == null) {
                 gameObject.AddComponent<Level3Director>();
             }
 
@@ -151,8 +151,9 @@ namespace Shmup {
                 gameObject.AddComponent<Level4Director>();
             }
 
-            // Niveles 5 y 6: por ahora solo mapas, sin enemigos.
-            if (Level >= 5 && GetComponent<MapPreviewDirector>() == null) {
+            // Niveles solo de mapa: Cochabamba, Potosí, Tarija, Beni y Pando.
+            bool mapOnly = Level == 3 || Level == 5 || Level == 6 || Level == 8 || Level == 9;
+            if (mapOnly && GetComponent<MapPreviewDirector>() == null) {
                 gameObject.AddComponent<MapPreviewDirector>();
             }
 
