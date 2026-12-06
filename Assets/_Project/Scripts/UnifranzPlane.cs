@@ -108,7 +108,7 @@ namespace Shmup {
             touched = true;
             player.AddHealth(healthOnTouch);
             FloatingText.Spawn(transform.position + Vector3.up * 0.55f,
-                "+" + healthOnTouch + " SALUD", new Color(0.4f, 1f, 0.6f));
+                "+" + healthOnTouch + " HP", new Color(0.4f, 1f, 0.6f));
 
             if (destroyOnTouch) {
                 Destroy(gameObject);
@@ -119,7 +119,7 @@ namespace Shmup {
             if (GameManager.Instance != null) {
                 GameManager.Instance.AddLife(extraLives);
             }
-            FloatingText.Spawn(transform.position + Vector3.up * 0.55f, $"+{extraLives} VIDA", new Color(0.45f, 1f, 0.45f));
+            FloatingText.Spawn(transform.position + Vector3.up * 0.55f, $"+{extraLives} LIFE", new Color(0.45f, 1f, 0.45f));
             base.Die();
         }
     }

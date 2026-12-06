@@ -113,8 +113,8 @@ namespace Shmup {
             if (healthText != null) healthText.text = Mathf.CeilToInt(health * 100f) + "%";
             if (fuelText != null) fuelText.text = Mathf.CeilToInt(fuel * 100f) + "%";
 
-            if (scoreText != null) scoreText.text = "PUNTOS: " + gm.GetScore();
-            if (livesText != null) livesText.text = "VIDAS: " + gm.Lives;
+            if (scoreText != null) scoreText.text = "SCORE: " + gm.GetScore();
+            if (livesText != null) livesText.text = "LIVES: " + gm.Lives;
         }
 
         static int FrameIndex(float value, int count) {

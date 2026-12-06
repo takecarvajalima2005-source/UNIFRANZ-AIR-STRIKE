@@ -365,7 +365,7 @@ namespace Shmup {
         static void BuildScoreFrame(Transform parent, int score, float ui, float x, float y) {
             Sprite frameSprite = Resources.Load<Sprite>("Results/results_score_frame");
             if (frameSprite == null) {
-                CreateText(parent, "Score", "PUNTUACIÓN: " + score, 32f * ui, Color.white,
+                CreateText(parent, "Score", "SCORE: " + score, 32f * ui, Color.white,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                     new Vector2(x * ui, y * ui), new Vector2(900f, 50f * ui));
                 return;
@@ -374,9 +374,6 @@ namespace Shmup {
             Image frame = CreateImage(parent, "ScoreFrame", frameSprite,
                 new Vector2(620f * ui, 122f * ui), new Vector2(x * ui, y * ui));
             frame.preserveAspect = true;
-
-            AddFrameLabel(frame.transform, "ScoreLabel", "PUNTOS", ui,
-                new Vector2(0.05f, 0.20f), new Vector2(0.49f, 0.80f));
 
             TextMeshProUGUI value = CreateText(frame.transform, "ScoreValue", score.ToString(),
                 34f * ui, Color.white,
@@ -392,7 +389,7 @@ namespace Shmup {
         static void BuildLivesFrame(Transform parent, int lives, float ui, float x, float y) {
             Sprite frameSprite = Resources.Load<Sprite>("Results/results_lives_frame");
             if (frameSprite == null) {
-                CreateText(parent, "Lives", "VIDAS: " + lives, 32f * ui, Color.white,
+                CreateText(parent, "Lives", "LIVES: " + lives, 32f * ui, Color.white,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                     new Vector2(x * ui, y * ui), new Vector2(900f, 50f * ui));
                 return;
@@ -401,9 +398,6 @@ namespace Shmup {
             Image frame = CreateImage(parent, "LivesFrame", frameSprite,
                 new Vector2(540f * ui, 125f * ui), new Vector2(x * ui, y * ui));
             frame.preserveAspect = true;
-
-            AddFrameLabel(frame.transform, "LivesLabel", "VIDAS", ui,
-                new Vector2(0.05f, 0.20f), new Vector2(0.40f, 0.80f));
 
             // Tapa los corazones dibujados en el marco para poner los reales.
             GameObject cover = new GameObject("HeartsArea", typeof(RectTransform), typeof(Image));
@@ -444,28 +438,6 @@ namespace Shmup {
                     new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
                 value.alignment = lives <= 0 ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
             }
-        }
-
-        /// <summary>Pone una etiqueta en español sobre el texto inglés del marco.</summary>
-        static void AddFrameLabel(Transform frame, string name, string text, float ui,
-            Vector2 anchorMin, Vector2 anchorMax) {
-            GameObject cover = new GameObject(name + "BG", typeof(RectTransform), typeof(Image));
-            cover.transform.SetParent(frame, false);
-            RectTransform coverRect = cover.GetComponent<RectTransform>();
-            coverRect.anchorMin = anchorMin;
-            coverRect.anchorMax = anchorMax;
-            coverRect.offsetMin = Vector2.zero;
-            coverRect.offsetMax = Vector2.zero;
-
-            Image coverImage = cover.GetComponent<Image>();
-            coverImage.color = new Color(0.01f, 0.06f, 0.15f, 1f);
-            coverImage.raycastTarget = false;
-
-            TextMeshProUGUI label = CreateText(frame, name, text, 24f * ui, Color.white,
-                anchorMin, anchorMax, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            label.fontStyle = FontStyles.Bold;
-            label.outlineWidth = 0.12f;
-            label.outlineColor = new Color(0f, 0.12f, 0.25f, 1f);
         }
 
         static Button CreateArtButton(Transform parent, string name, string spritePath,

@@ -23,7 +23,7 @@ namespace Shmup {
                 if (GameManager.Instance.Player != null) {
                     GameManager.Instance.Player.AddFuel(fuelPerKill);
                     FloatingText.Spawn(transform.position + Vector3.up * 0.18f,
-                        $"+{fuelPerKill} COMBUSTIBLE", new Color(1f, 0.75f, 0.25f));
+                        $"+{fuelPerKill} FUEL", new Color(1f, 0.75f, 0.25f));
                 }
 
                 // Count regular enemies toward the boss unlock (the UNIFRANZ

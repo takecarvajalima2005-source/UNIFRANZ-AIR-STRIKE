@@ -48,6 +48,7 @@ namespace Shmup {
         float winDelay;
         bool resultsShown;
         bool gameOverSound;
+        bool gameOverShown;
 
         public bool IsGameOver() {
             if (player == null) return false;
@@ -222,21 +223,19 @@ namespace Shmup {
             }
 
             if (IsGameOver()) {
-                if (!gameOverSound) {
+                if (!gameOverShown) {
+                    gameOverShown = true;
                     gameOverSound = true;
                     GameSave.Clear();
                     SoundManager.PlayGameOver();
-                }
 
-                restartTimer -= Time.deltaTime;
+                    if (gameOverUI != null) {
+                        gameOverUI.SetActive(false);
+                    }
 
-                if (gameOverUI != null && !gameOverUI.activeSelf) {
-                    gameOverUI.SetActive(true);
+                    GameOverScreen.Show();
                 }
-
-                if (restartTimer <= 0) {
-                    Loader.Load(mainMenuScene);
-                }
+                return;
             }
         }
 
@@ -322,6 +321,20 @@ namespace Shmup {
             GameProgress.Reset();
             GameSave.Clear();
             Time.timeScale = 1f;
+            AudioListener.pause = false;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        /// <summary>Reinicia el nivel actual desde la pantalla de GAME OVER.</summary>
+        public void RetryAfterGameOver() {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            GameSave.Clear();
+
+            GameProgress.PendingNextLevel = Mathf.Clamp(Level, 1, LevelTheme.AvailableLevels);
+            GameProgress.Lives = startingLives;
+            GameProgress.Score = 0;
+
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
