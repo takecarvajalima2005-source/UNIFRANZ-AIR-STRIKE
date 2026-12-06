@@ -9,19 +9,20 @@ namespace Shmup {
         public const int MaxLevel = 9;
 
         /// <summary>How many levels actually exist right now (raise as you add them).</summary>
-        public const int AvailableLevels = 8;
+        public const int AvailableLevels = 9;
 
         /// <summary>Resource name (inside a Resources folder) of the level background.</summary>
         public static string Background(int level) {
             switch (level) {
-                case 2: return "SantaCruzBackground";
-                case 3: return "ElAltoBackground";
-                case 4: return "LaPazBackground";
-                case 5: return "TarijaBackground";
-                case 6: return "BeniBackground";
-                case 7: return "OruroBackground";
-                case 8: return "SucreBackground";
-                case 9: return "ForestBackground";
+                case 1: return "ChuquisacaBackground";
+                case 2: return "LaPazBackground";
+                case 3: return "ForestBackground"; // Cochabamba: mapa provisional
+                case 4: return "OruroBackground";
+                case 5: return "MeadowBackground"; // Potosí: mapa provisional
+                case 6: return "TarijaBackground";
+                case 7: return "SantaCruzBackground";
+                case 8: return "BeniBackground";
+                case 9: return "PandoBackground";
                 default: return "ForestBackground";
             }
         }
@@ -29,26 +30,34 @@ namespace Shmup {
         /// <summary>Human readable map name shown in the HUD / results.</summary>
         public static string DisplayName(int level) {
             switch (level) {
-                case 1: return "BOSQUE";
-                case 2: return "SANTA CRUZ";
-                case 3: return "EL ALTO";
-                case 4: return "LA PAZ";
-                case 5: return "TARIJA";
-                case 6: return "BENI";
-                case 7: return "ORURO";
-                case 8: return "SUCRE";
+                case 1: return "CHUQUISACA";
+                case 2: return "LA PAZ";
+                case 3: return "COCHABAMBA";
+                case 4: return "ORURO";
+                case 5: return "POTOSÍ";
+                case 6: return "TARIJA";
+                case 7: return "SANTA CRUZ";
+                case 8: return "BENI";
+                case 9: return "PANDO";
                 default: return "NIVEL " + level;
             }
         }
 
         /// <summary>Time-of-day phase: 0 = day, 1 = afternoon, 2 = night.</summary>
         public static int Phase(int level) {
-            // Niveles 2, 4, 5 y 7: Santa Cruz, La Paz, Tarija y Oruro de noche.
-            if (level == 2 || level == 4 || level == 5 || level == 7) return 2;
-            // Beni de día y Sucre al atardecer.
-            if (level == 6) return 0;
-            if (level == 8) return 1;
-            return Mathf.Clamp((level - 1) % 3, 0, 2);
+            // Orden de departamentos: cada mapa tiene su ambiente.
+            switch (level) {
+                case 1: return 2; // Chuquisaca, noche
+                case 2: return 2; // La Paz, noche
+                case 3: return 0; // Cochabamba, día (provisional)
+                case 4: return 2; // Oruro, noche
+                case 5: return 1; // Potosí, tarde (provisional)
+                case 6: return 2; // Tarija, noche
+                case 7: return 2; // Santa Cruz, noche
+                case 8: return 0; // Beni, día
+                case 9: return 2; // Pando, noche
+                default: return 0;
+            }
         }
 
         public static string TimeOfDay(int level) {
