@@ -4,26 +4,35 @@ using UnityEngine.UI;
 
 namespace Shmup {
     /// <summary>
-    /// Botones táctiles de PAUSA, PLAY y activar/desactivar el sonido de disparo.
-    /// Se crean en runtime sobre el Canvas del HUD.
+    /// Menú del juego: un botón de 3 líneas arriba a la derecha. Al pulsarlo
+    /// se despliegan PAUSA, PLAY, DISPARO y SALIR. Salir pregunta si se
+    /// quiere guardar el progreso antes de volver al menú.
     /// </summary>
     public class GameControlsHUD : MonoBehaviour {
-        static readonly Color PanelColor = new Color(0.05f, 0.06f, 0.09f, 0.86f);
+        static readonly Color PanelColor = new Color(0.05f, 0.06f, 0.09f, 0.90f);
         static readonly Color PauseColor = new Color(0.80f, 0.12f, 0.16f, 1f);
         static readonly Color PlayColor = new Color(0.12f, 0.55f, 0.24f, 1f);
         static readonly Color ShotColor = new Color(0.18f, 0.32f, 0.55f, 1f);
+        static readonly Color ExitColor = new Color(0.45f, 0.18f, 0.18f, 1f);
+        static readonly Color SaveColor = new Color(0.16f, 0.52f, 0.30f, 1f);
+        static readonly Color CancelColor = new Color(0.20f, 0.28f, 0.42f, 1f);
 
+        GameObject hamburger;
+        GameObject menuPanel;
+        GameObject exitDialog;
         Button pauseButton;
         Button playButton;
         Button shotButton;
         TextMeshProUGUI shotLabel;
         bool paused;
+        bool menuOpen;
+        bool dialogOpen;
         bool built;
 
         void Start() => Build();
 
         void OnDestroy() {
-            if (paused) {
+            if (paused || dialogOpen) {
                 Time.timeScale = 1f;
                 AudioListener.pause = false;
             }
@@ -37,35 +46,82 @@ namespace Shmup {
                 canvas.gameObject.AddComponent<GraphicRaycaster>();
             }
 
-            GameObject root = new GameObject("GameControlsHUD",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            root.layer = LayerMask.NameToLayer("UI");
-            root.transform.SetParent(canvas.transform, false);
+            BuildHamburger(canvas.transform);
+            BuildMenu(canvas.transform);
+            BuildExitDialog(canvas.transform);
 
-            RectTransform rootRect = (RectTransform)root.transform;
-            rootRect.anchorMin = new Vector2(1f, 1f);
-            rootRect.anchorMax = new Vector2(1f, 1f);
-            rootRect.pivot = new Vector2(1f, 1f);
-            rootRect.anchoredPosition = new Vector2(-22f, -22f);
-            rootRect.sizeDelta = new Vector2(190f, 166f);
-
-            Image rootImage = root.GetComponent<Image>();
-            rootImage.sprite = WhiteSprite();
-            rootImage.color = PanelColor;
-            rootImage.raycastTarget = true;
-
-            pauseButton = CreateControlButton(root.transform, "PauseButton", "PAUSA  ||", PauseColor,
-                new Vector2(0f, -8f), PauseGame);
-            playButton = CreateControlButton(root.transform, "PlayButton", "PLAY  >", PlayColor,
-                new Vector2(0f, -58f), ResumeGame);
-            shotButton = CreateControlButton(root.transform, "ShotSoundButton", "DISPARO: ON", ShotColor,
-                new Vector2(0f, -108f), ToggleShotSound);
-
-            shotLabel = shotButton.GetComponentInChildren<TextMeshProUGUI>();
             built = true;
         }
 
-        Button CreateControlButton(Transform parent, string name, string label, Color color,
+        void BuildHamburger(Transform canvas) {
+            hamburger = new GameObject("GameMenuButton",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            hamburger.layer = LayerMask.NameToLayer("UI");
+            hamburger.transform.SetParent(canvas, false);
+
+            RectTransform rect = hamburger.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-20f, -20f);
+            rect.sizeDelta = new Vector2(58f, 58f);
+
+            Image image = hamburger.GetComponent<Image>();
+            image.sprite = WhiteSprite();
+            image.color = PanelColor;
+            image.raycastTarget = true;
+
+            Button button = hamburger.GetComponent<Button>();
+            button.targetGraphic = image;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.85f, 0.85f);
+            colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
+            button.onClick.AddListener(ToggleMenu);
+
+            // Tres líneas del menú hamburguesa.
+            for (int i = 0; i < 3; i++) {
+                Image line = CreateImage("Line" + i, hamburger.transform, WhiteSprite(), Color.white,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, 14f - i * 14f), new Vector2(30f, 4f));
+                line.raycastTarget = false;
+            }
+        }
+
+        void BuildMenu(Transform canvas) {
+            menuPanel = new GameObject("GameMenuPanel",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            menuPanel.layer = LayerMask.NameToLayer("UI");
+            menuPanel.transform.SetParent(canvas, false);
+
+            RectTransform rect = menuPanel.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-20f, -88f);
+            rect.sizeDelta = new Vector2(220f, 244f);
+
+            Image image = menuPanel.GetComponent<Image>();
+            image.sprite = WhiteSprite();
+            image.color = PanelColor;
+            image.raycastTarget = true;
+
+            pauseButton = CreateMenuButton(menuPanel.transform, "PauseButton", "PAUSA", PauseColor,
+                new Vector2(0f, -10f), PauseGame);
+            playButton = CreateMenuButton(menuPanel.transform, "PlayButton", "PLAY", PlayColor,
+                new Vector2(0f, -68f), ResumeGame);
+            shotButton = CreateMenuButton(menuPanel.transform, "ShotSoundButton", "DISPARO: ON", ShotColor,
+                new Vector2(0f, -126f), ToggleShotSound);
+            CreateMenuButton(menuPanel.transform, "ExitButton", "SALIR", ExitColor,
+                new Vector2(0f, -184f), OpenExitDialog);
+
+            shotLabel = shotButton.GetComponentInChildren<TextMeshProUGUI>();
+            menuPanel.SetActive(false);
+        }
+
+        Button CreateMenuButton(Transform parent, string name, string label, Color color,
             Vector2 position, UnityEngine.Events.UnityAction action) {
             GameObject go = new GameObject(name,
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -77,7 +133,7 @@ namespace Shmup {
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(174f, 44f);
+            rect.sizeDelta = new Vector2(200f, 46f);
 
             Image image = go.GetComponent<Image>();
             image.sprite = WhiteSprite();
@@ -98,33 +154,95 @@ namespace Shmup {
             button.colors = colors;
             button.onClick.AddListener(action);
 
-            TextMeshProUGUI text = CreateLabel(go.transform, label);
+            TextMeshProUGUI text = CreateLabel(go.transform, label, 19f);
             text.fontStyle = FontStyles.Bold;
             return button;
         }
 
-        TextMeshProUGUI CreateLabel(Transform parent, string content) {
-            GameObject go = new GameObject("Label",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        void BuildExitDialog(Transform canvas) {
+            exitDialog = new GameObject("ExitDialog",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            exitDialog.layer = LayerMask.NameToLayer("UI");
+            exitDialog.transform.SetParent(canvas, false);
+
+            RectTransform overlay = exitDialog.GetComponent<RectTransform>();
+            overlay.anchorMin = Vector2.zero;
+            overlay.anchorMax = Vector2.one;
+            overlay.offsetMin = Vector2.zero;
+            overlay.offsetMax = Vector2.zero;
+
+            Image overlayImage = exitDialog.GetComponent<Image>();
+            overlayImage.sprite = WhiteSprite();
+            overlayImage.color = new Color(0f, 0f, 0f, 0.72f);
+            overlayImage.raycastTarget = true;
+
+            GameObject panel = new GameObject("Panel",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.layer = LayerMask.NameToLayer("UI");
+            panel.transform.SetParent(exitDialog.transform, false);
+
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.pivot = new Vector2(0.5f, 0.5f);
+            panelRect.sizeDelta = new Vector2(680f, 320f);
+
+            Image panelImage = panel.GetComponent<Image>();
+            panelImage.sprite = WhiteSprite();
+            panelImage.color = new Color(0.04f, 0.05f, 0.08f, 0.98f);
+            panelImage.raycastTarget = true;
+
+            CreateText(panel.transform, "Title", "GUARDAR PROGRESO", 34f, Color.white,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -42f), new Vector2(600f, 48f)).fontStyle = FontStyles.Bold;
+
+            CreateText(panel.transform, "Message", "¿Quieres guardar antes de salir?", 24f,
+                new Color(0.8f, 0.9f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 30f), new Vector2(620f, 40f));
+
+            CreateDialogButton(panel.transform, "SaveExit", "GUARDAR Y SALIR", SaveColor,
+                new Vector2(-225f, 40f), () => ExitAndSave(true));
+            CreateDialogButton(panel.transform, "ExitNoSave", "SALIR SIN GUARDAR", ExitColor,
+                new Vector2(0f, 40f), () => ExitAndSave(false));
+            CreateDialogButton(panel.transform, "Cancel", "CANCELAR", CancelColor,
+                new Vector2(225f, 40f), CancelExitDialog);
+
+            exitDialog.SetActive(false);
+        }
+
+        void CreateDialogButton(Transform parent, string name, string label, Color color,
+            Vector2 position, UnityEngine.Events.UnityAction action) {
+            GameObject go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             go.layer = LayerMask.NameToLayer("UI");
             go.transform.SetParent(parent, false);
 
             RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(6f, 2f);
-            rect.offsetMax = new Vector2(-6f, -2f);
+            rect.anchorMin = new Vector2(0.5f, 0f);
+            rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(205f, 58f);
 
-            TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
-            if (TMP_Settings.defaultFontAsset != null) {
-                text.font = TMP_Settings.defaultFontAsset;
-            }
-            text.text = content;
-            text.fontSize = 19f;
-            text.color = Color.white;
-            text.alignment = TextAlignmentOptions.Center;
-            text.raycastTarget = false;
-            return text;
+            Image image = go.GetComponent<Image>();
+            image.sprite = WhiteSprite();
+            image.color = color;
+            image.raycastTarget = true;
+
+            Button button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.88f, 0.88f);
+            colors.pressedColor = new Color(0.72f, 0.72f, 0.72f);
+            colors.selectedColor = Color.white;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            button.onClick.AddListener(action);
+
+            TextMeshProUGUI text = CreateLabel(go.transform, label, 16f);
+            text.fontStyle = FontStyles.Bold;
         }
 
         void Update() {
@@ -133,27 +251,44 @@ namespace Shmup {
             bool resultsVisible = FindAnyObjectByType<GameResults>() != null;
             GameManager manager = GameManager.Instance;
             bool gameEnded = manager != null && (manager.IsGameWon || manager.IsGameOver());
-            bool pausedNow = paused || Time.timeScale <= 0.0001f;
 
-            pauseButton.interactable = !resultsVisible && !gameEnded && !pausedNow;
-            playButton.interactable = !resultsVisible && !gameEnded && pausedNow;
+            hamburger.SetActive(!resultsVisible && !gameEnded);
+
+            if (resultsVisible || gameEnded) {
+                if (menuOpen) {
+                    menuOpen = false;
+                    menuPanel.SetActive(false);
+                }
+                if (dialogOpen) {
+                    dialogOpen = false;
+                    exitDialog.SetActive(false);
+                }
+                return;
+            }
+
+            bool pausedNow = paused || Time.timeScale <= 0.0001f;
+            pauseButton.interactable = !pausedNow;
+            playButton.interactable = pausedNow;
 
             if (shotLabel != null) {
                 shotLabel.text = "DISPARO: " + (SoundManager.ShootSoundEnabled ? "ON" : "OFF");
             }
         }
 
-        void PauseGame() {
-            if (paused || FindAnyObjectByType<GameResults>() != null) return;
-            if (GameManager.Instance != null && (GameManager.Instance.IsGameWon || GameManager.Instance.IsGameOver())) return;
+        void ToggleMenu() {
+            if (dialogOpen) return;
+            menuOpen = !menuOpen;
+            menuPanel.SetActive(menuOpen);
+        }
 
+        void PauseGame() {
+            if (paused) return;
             paused = true;
             Time.timeScale = 0f;
             AudioListener.pause = true;
         }
 
         void ResumeGame() {
-            if (FindAnyObjectByType<GameResults>() != null) return;
             paused = false;
             Time.timeScale = 1f;
             AudioListener.pause = false;
@@ -162,6 +297,40 @@ namespace Shmup {
         void ToggleShotSound() {
             bool enabled = SoundManager.ToggleShootSound();
             if (enabled) SoundManager.PlayShoot();
+        }
+
+        void OpenExitDialog() {
+            menuOpen = false;
+            menuPanel.SetActive(false);
+            dialogOpen = true;
+            exitDialog.SetActive(true);
+
+            if (!paused) {
+                Time.timeScale = 0f;
+                AudioListener.pause = true;
+            }
+        }
+
+        void CancelExitDialog() {
+            dialogOpen = false;
+            exitDialog.SetActive(false);
+
+            if (!paused) {
+                Time.timeScale = 1f;
+                AudioListener.pause = false;
+            }
+        }
+
+        void ExitAndSave(bool saveProgress) {
+            dialogOpen = false;
+            paused = false;
+            exitDialog.SetActive(false);
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+
+            if (GameManager.Instance != null) {
+                GameManager.Instance.ExitToMainMenu(saveProgress);
+            }
         }
 
         static Canvas FindHudCanvas() {
@@ -177,6 +346,73 @@ namespace Shmup {
             }
 
             return fallback;
+        }
+
+        TextMeshProUGUI CreateLabel(Transform parent, string content, float fontSize) {
+            GameObject go = new GameObject("Label",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            go.layer = LayerMask.NameToLayer("UI");
+            go.transform.SetParent(parent, false);
+
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(4f, 2f);
+            rect.offsetMax = new Vector2(-4f, -2f);
+
+            TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+            if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
+            text.text = content;
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        static TextMeshProUGUI CreateText(Transform parent, string name, string content, float fontSize,
+            Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size) {
+            GameObject go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            go.layer = LayerMask.NameToLayer("UI");
+            go.transform.SetParent(parent, false);
+
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+
+            TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+            if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
+            text.text = content;
+            text.fontSize = fontSize;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        static Image CreateImage(string name, Transform parent, Sprite sprite, Color color,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size) {
+            GameObject go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.layer = LayerMask.NameToLayer("UI");
+            go.transform.SetParent(parent, false);
+
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+
+            Image image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         static Sprite whiteSprite;

@@ -72,6 +72,12 @@ namespace Shmup {
                 Lives = Mathf.Max(0, GameProgress.Lives);
                 score = GameProgress.Score;
                 GameProgress.PendingNextLevel = 0;
+            } else if (GameSave.TryLoad(out int savedLevel, out int savedLives, out int savedScore)) {
+                // Continuar una partida guardada desde el menú de pausa.
+                Level = Mathf.Clamp(savedLevel, 1, LevelTheme.AvailableLevels);
+                Lives = Mathf.Max(0, savedLives);
+                score = Mathf.Max(0, savedScore);
+                GameProgress.Reset();
             } else {
                 Level = 1;
                 Lives = startingLives;
@@ -217,6 +223,7 @@ namespace Shmup {
             if (IsGameOver()) {
                 if (!gameOverSound) {
                     gameOverSound = true;
+                    GameSave.Clear();
                     SoundManager.PlayGameOver();
                 }
 
@@ -312,6 +319,7 @@ namespace Shmup {
         /// <summary>Reloads the combat level for another run.</summary>
         public void RetryLevel() {
             GameProgress.Reset();
+            GameSave.Clear();
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
@@ -335,7 +343,24 @@ namespace Shmup {
         /// <summary>Returns to the main menu.</summary>
         public void ReturnToLobby() {
             GameProgress.Reset();
+            GameSave.Clear();
             Time.timeScale = 1f;
+            AudioListener.pause = false;
+            Loader.Load(mainMenuScene);
+        }
+
+        /// <summary>
+        /// Sale al menú desde el botón Salir. Si saveProgress es true, guarda
+        /// el nivel, las vidas y el puntaje para continuar después.
+        /// </summary>
+        public void ExitToMainMenu(bool saveProgress) {
+            if (saveProgress) {
+                GameSave.Save(Level, Lives, score);
+            }
+
+            GameProgress.Reset();
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
             Loader.Load(mainMenuScene);
         }
     }
