@@ -16,9 +16,9 @@ namespace Shmup {
             switch (level) {
                 case 1: return "ChuquisacaBackground";
                 case 2: return "LaPazBackground";
-                case 3: return "ForestBackground"; // Cochabamba: mapa provisional
+                case 3: return "CochabambaBackground";
                 case 4: return "OruroBackground";
-                case 5: return "MeadowBackground"; // Potosí: mapa provisional
+                case 5: return "PotosiBackground";
                 case 6: return "TarijaBackground";
                 case 7: return "SantaCruzBackground";
                 case 8: return "BeniBackground";
@@ -49,9 +49,9 @@ namespace Shmup {
             switch (level) {
                 case 1: return 2; // Chuquisaca, noche
                 case 2: return 2; // La Paz, noche
-                case 3: return 0; // Cochabamba, día (provisional)
+                case 3: return 2; // Cochabamba, noche
                 case 4: return 2; // Oruro, noche
-                case 5: return 1; // Potosí, tarde (provisional)
+                case 5: return 2; // Potosí, noche
                 case 6: return 2; // Tarija, noche
                 case 7: return 2; // Santa Cruz, noche
                 case 8: return 0; // Beni, día
