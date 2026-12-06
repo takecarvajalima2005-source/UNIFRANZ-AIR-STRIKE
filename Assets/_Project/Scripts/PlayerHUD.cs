@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -53,6 +53,18 @@ namespace Shmup {
             if (healthBar != null) healthBaseScale = healthBar.transform.localScale;
             if (fuelBar != null) fuelBaseScale = fuelBar.transform.localScale;
 
+            if (scoreText != null) {
+                scoreText.fontStyle = FontStyles.Bold;
+                scoreText.outlineWidth = 0.16f;
+                scoreText.outlineColor = new Color(0f, 0.05f, 0.15f, 1f);
+            }
+
+            if (livesText != null) {
+                livesText.fontStyle = FontStyles.Bold;
+                livesText.outlineWidth = 0.16f;
+                livesText.outlineColor = new Color(0.25f, 0.02f, 0.02f, 1f);
+            }
+
             ready = healthBar != null && fuelBar != null;
         }
 
@@ -101,8 +113,8 @@ namespace Shmup {
             if (healthText != null) healthText.text = Mathf.CeilToInt(health * 100f) + "%";
             if (fuelText != null) fuelText.text = Mathf.CeilToInt(fuel * 100f) + "%";
 
-            if (scoreText != null) scoreText.text = "Score: " + gm.GetScore();
-            if (livesText != null) livesText.text = "Lives: " + gm.Lives;
+            if (scoreText != null) scoreText.text = "PUNTOS: " + gm.GetScore();
+            if (livesText != null) livesText.text = "VIDAS: " + gm.Lives;
         }
 
         static int FrameIndex(float value, int count) {

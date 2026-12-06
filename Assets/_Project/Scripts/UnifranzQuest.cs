@@ -213,15 +213,19 @@ namespace Shmup {
                     weapon.impactScale = 0.95f;
                     weapon.Configure(0.7f, 7f, 2.5f);
                     break;
-                case 4: // R
+                case 4: // R: misiles teledirigidos mejorados
+                    weapon.bullets = 2;
+                    weapon.spread = 7f;
                     weapon.homing = true;
-                    weapon.shotDamage = 12;
-                    weapon.bulletColor = new Color(0.5f, 1f, 0.4f);
-                    weapon.bulletSprite = EffectLibrary.BulletLong;
-                    weapon.bulletVisualScale = 0.14f;
-                    weapon.impactFrames = EffectLibrary.ImpactMedium;
-                    weapon.impactScale = 0.62f;
-                    weapon.Configure(0.42f, 7f, 2.6f);
+                    weapon.shotDamage = 20;
+                    weapon.bulletColor = new Color(1f, 0.45f, 0.15f);
+                    weapon.bulletSprite = EffectLibrary.BulletHeavy;
+                    weapon.bulletVisualScale = 0.20f;
+                    weapon.muzzleSprite = EffectLibrary.MuzzleBig;
+                    weapon.muzzleScale = 0.30f;
+                    weapon.impactFrames = EffectLibrary.ImpactBig;
+                    weapon.impactScale = 0.90f;
+                    weapon.Configure(0.50f, 11f, 3f);
                     break;
                 case 5: // A
                     weapon.bullets = 5;

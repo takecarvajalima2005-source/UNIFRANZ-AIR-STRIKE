@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Shmup {
     /// <summary>
     /// Menú del juego: un botón de 3 líneas arriba a la derecha. Al pulsarlo
-    /// se despliegan PAUSA, PLAY, DISPARO y SALIR. Salir pregunta si se
+    /// se despliegan PAUSA, REANUDAR, DISPARO y SALIR. Salir pregunta si se
     /// quiere guardar el progreso antes de volver al menú.
     /// </summary>
     public class GameControlsHUD : MonoBehaviour {
@@ -110,9 +110,9 @@ namespace Shmup {
 
             pauseButton = CreateMenuButton(menuPanel.transform, "PauseButton", "PAUSA", PauseColor,
                 new Vector2(0f, -10f), PauseGame);
-            playButton = CreateMenuButton(menuPanel.transform, "PlayButton", "PLAY", PlayColor,
+            playButton = CreateMenuButton(menuPanel.transform, "PlayButton", "REANUDAR", PlayColor,
                 new Vector2(0f, -68f), ResumeGame);
-            shotButton = CreateMenuButton(menuPanel.transform, "ShotSoundButton", "DISPARO: ON", ShotColor,
+            shotButton = CreateMenuButton(menuPanel.transform, "ShotSoundButton", "DISPARO: ACTIVO", ShotColor,
                 new Vector2(0f, -126f), ToggleShotSound);
             CreateMenuButton(menuPanel.transform, "ExitButton", "SALIR", ExitColor,
                 new Vector2(0f, -184f), OpenExitDialog);
@@ -271,7 +271,7 @@ namespace Shmup {
             playButton.interactable = pausedNow;
 
             if (shotLabel != null) {
-                shotLabel.text = "DISPARO: " + (SoundManager.ShootSoundEnabled ? "ON" : "OFF");
+                shotLabel.text = "DISPARO: " + (SoundManager.ShootSoundEnabled ? "ACTIVO" : "INACTIVO");
             }
         }
 

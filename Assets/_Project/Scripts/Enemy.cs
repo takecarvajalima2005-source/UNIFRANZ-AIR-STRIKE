@@ -1,4 +1,4 @@
-ï»¿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -23,7 +23,7 @@ namespace Shmup {
                 if (GameManager.Instance.Player != null) {
                     GameManager.Instance.Player.AddFuel(fuelPerKill);
                     FloatingText.Spawn(transform.position + Vector3.up * 0.18f,
-                        $"+{fuelPerKill} FUEL", new Color(1f, 0.75f, 0.25f));
+                        $"+{fuelPerKill} COMBUSTIBLE", new Color(1f, 0.75f, 0.25f));
                 }
 
                 // Count regular enemies toward the boss unlock (the UNIFRANZ
@@ -38,7 +38,7 @@ namespace Shmup {
             }
 
             try {
-                // ExplosiÃ³n de 16 fases (aviÃ³n destruido, restos y humo).
+                // Explosión de 16 fases (avión destruido, restos y humo).
                 ExplosionLibrary.PlayShipExplosion(transform.position, 0.62f, 1.15f, 136, 1.25f);
 
                 if (explosionPrefab != null) {

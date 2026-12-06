@@ -38,34 +38,47 @@ namespace Shmup {
             ShotFactory.SpawnMuzzle(muzzleSprite, firePoint.position, direction, muzzleScale);
 
             if (homing) {
-                Enemy target = FindNearestEnemy(projectile.transform.position);
+                Transform target = FindNearestTarget(projectile.transform.position);
                 projectile.Callback = () => {
+                    if (target == null || !target.gameObject.activeInHierarchy) {
+                        target = FindNearestTarget(projectile.transform.position);
+                    }
                     if (target == null) return;
 
-                    Vector3 toTarget = target.transform.position - projectile.transform.position;
+                    Vector3 toTarget = target.position - projectile.transform.position;
                     toTarget.z = 0f;
                     if (toTarget.sqrMagnitude < 0.0001f) return;
 
                     Quaternion rotation = Quaternion.LookRotation(toTarget.normalized, Vector3.forward);
                     projectile.transform.rotation = Quaternion.Slerp(
-                        projectile.transform.rotation, rotation, 6f * Time.deltaTime);
+                        projectile.transform.rotation, rotation, 9f * Time.deltaTime);
                 };
             }
 
             Destroy(projectile.gameObject, projectileLifetime);
         }
 
-        static Enemy FindNearestEnemy(Vector3 position) {
-            Enemy[] enemies = Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None);
-            Enemy best = null;
+        /// <summary>Busca el enemigo o jefe más cercano para los misiles R.</summary>
+        static Transform FindNearestTarget(Vector3 position) {
+            Transform best = null;
             float bestDistance = float.MaxValue;
 
-            foreach (Enemy enemy in enemies) {
-                if (enemy == null) continue;
+            for (int i = 0; i < Enemy.All.Count; i++) {
+                Enemy enemy = Enemy.All[i];
+                if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
+
                 float distance = (enemy.transform.position - position).sqrMagnitude;
                 if (distance < bestDistance) {
                     bestDistance = distance;
-                    best = enemy;
+                    best = enemy.transform;
+                }
+            }
+
+            Boss boss = GameManager.Instance != null ? GameManager.Instance.CurrentBoss : null;
+            if (boss != null && boss.gameObject.activeInHierarchy && !boss.IsDefeated) {
+                float distance = (boss.transform.position - position).sqrMagnitude;
+                if (distance < bestDistance) {
+                    best = boss.transform;
                 }
             }
 
