@@ -11,6 +11,7 @@ namespace Shmup {
         [SerializeField] float respawnInvulnerability = 2f;
 
         float fuel;
+        bool fuelDrainEnabled = true;
 
         [Header("Survivability")]
         [Tooltip("Enemy shots the player can take before dying.")]
@@ -41,8 +42,13 @@ namespace Shmup {
 
         public float GetFuelNormalized() => fuel / maxFuel;
 
+        /// <summary>Permite volar sin gastar combustible mientras se revisa un mapa.</summary>
+        public void SetFuelDrainEnabled(bool value) => fuelDrainEnabled = value;
+
         void Update() {
-            fuel -= fuelConsumptionRate * Time.deltaTime;
+            if (fuelDrainEnabled) {
+                fuel -= fuelConsumptionRate * Time.deltaTime;
+            }
         }
 
         public void AddFuel(float amount) {

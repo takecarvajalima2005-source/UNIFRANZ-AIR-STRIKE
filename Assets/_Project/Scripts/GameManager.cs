@@ -145,6 +145,11 @@ namespace Shmup {
                 gameObject.AddComponent<Level4Director>();
             }
 
+            // Niveles 5 y 6: por ahora solo mapas, sin enemigos.
+            if (Level >= 5 && GetComponent<MapPreviewDirector>() == null) {
+                gameObject.AddComponent<MapPreviewDirector>();
+            }
+
             // Botones de pausa, play y sonido de disparo.
             if (GetComponent<GameControlsHUD>() == null) {
                 gameObject.AddComponent<GameControlsHUD>();

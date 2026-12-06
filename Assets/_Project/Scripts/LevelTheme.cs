@@ -9,7 +9,7 @@ namespace Shmup {
         public const int MaxLevel = 9;
 
         /// <summary>How many levels actually exist right now (raise as you add them).</summary>
-        public const int AvailableLevels = 4;
+        public const int AvailableLevels = 6;
 
         /// <summary>Resource name (inside a Resources folder) of the level background.</summary>
         public static string Background(int level) {
@@ -17,8 +17,8 @@ namespace Shmup {
                 case 2: return "SantaCruzBackground";
                 case 3: return "ElAltoBackground";
                 case 4: return "LaPazBackground";
-                case 5: return "ForestBackground";
-                case 6: return "ForestBackground";
+                case 5: return "TarijaBackground";
+                case 6: return "MeadowBackground";
                 case 7: return "ForestBackground";
                 case 8: return "ForestBackground";
                 case 9: return "ForestBackground";
@@ -33,14 +33,18 @@ namespace Shmup {
                 case 2: return "SANTA CRUZ";
                 case 3: return "EL ALTO";
                 case 4: return "LA PAZ";
+                case 5: return "TARIJA";
+                case 6: return "PRADERA";
                 default: return "NIVEL " + level;
             }
         }
 
         /// <summary>Time-of-day phase: 0 = day, 1 = afternoon, 2 = night.</summary>
         public static int Phase(int level) {
-            // Niveles 2 y 4: Santa Cruz y La Paz navideña son de noche.
-            if (level == 2 || level == 4) return 2;
+            // Niveles 2, 4 y 5: Santa Cruz, La Paz navideña y Tarija de noche.
+            if (level == 2 || level == 4 || level == 5) return 2;
+            // Nivel 6: pradera de día.
+            if (level == 6) return 0;
             return Mathf.Clamp((level - 1) % 3, 0, 2);
         }
 
