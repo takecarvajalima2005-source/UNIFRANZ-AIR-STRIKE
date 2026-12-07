@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Shmup {
     /// <summary>
     /// Director del nivel 3 (Cochabamba): el nivel es SOLO el dragón de tres
-    /// cabezas. Sin oleadas, sin aliados y sin otros enemigos.
+    /// cabezas. Sin oleadas ni otros enemigos; la avioneta UNIFRANZ sí aparece.
     /// </summary>
     public class DragonLevelDirector : MonoBehaviour {
         [Header("Jefe")]
@@ -29,13 +29,6 @@ namespace Shmup {
         void DisableOtherAircraft() {
             foreach (EnemySpawner spawner in FindObjectsOfType<EnemySpawner>()) {
                 if (spawner != null) spawner.StopSpawning();
-            }
-
-            foreach (UnifranzPlaneSpawner banner in FindObjectsOfType<UnifranzPlaneSpawner>()) {
-                if (banner != null) {
-                    banner.enabled = false;
-                    Destroy(banner);
-                }
             }
 
             foreach (Enemy enemy in FindObjectsOfType<Enemy>()) {

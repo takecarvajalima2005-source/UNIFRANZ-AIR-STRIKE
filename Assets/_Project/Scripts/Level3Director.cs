@@ -7,7 +7,8 @@ namespace Shmup {
     ///
     ///  1. Al empezar tiembla la pantalla y suena el grito real de Godzilla.
     ///  2. Cuando el grito termina, Godzilla aparece y empieza a atacar.
-    ///  3. No hay oleadas, aliens ni drones UNIFRANZ: solo el kaiju.
+    ///  3. No hay oleadas ni aliens: solo el kaiju. La avioneta UNIFRANZ
+    ///     sigue apareciendo para dar gasolina y vida.
     /// </summary>
     public class Level3Director : MonoBehaviour {
         public static Level3Director Instance { get; private set; }
@@ -56,13 +57,6 @@ namespace Shmup {
         void DisableOtherAircraft() {
             foreach (EnemySpawner spawner in spawners) {
                 if (spawner != null) spawner.StopSpawning();
-            }
-
-            foreach (UnifranzPlaneSpawner banner in FindObjectsOfType<UnifranzPlaneSpawner>()) {
-                if (banner != null) {
-                    banner.enabled = false;
-                    Destroy(banner); // also stops its spawn coroutine
-                }
             }
 
             // Elimina cualquier enemigo que hubiera quedado en escena.

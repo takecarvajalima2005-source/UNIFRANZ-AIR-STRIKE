@@ -50,17 +50,10 @@ namespace Shmup {
             StartCoroutine(IntroRoutine());
         }
 
-        /// <summary>Nivel 9: solo la nave madre y sus cazas, sin oleadas ni carteles.</summary>
+        /// <summary>Nivel 9: solo la nave madre y sus cazas; la avioneta UNIFRANZ sí aparece.</summary>
         void DisableOtherAircraft() {
             foreach (EnemySpawner spawner in FindObjectsOfType<EnemySpawner>()) {
                 if (spawner != null) spawner.StopSpawning();
-            }
-
-            foreach (UnifranzPlaneSpawner banner in FindObjectsOfType<UnifranzPlaneSpawner>()) {
-                if (banner != null) {
-                    banner.enabled = false;
-                    Destroy(banner); // también detiene su corrutina de aparición
-                }
             }
 
             foreach (Enemy enemy in FindObjectsOfType<Enemy>()) {

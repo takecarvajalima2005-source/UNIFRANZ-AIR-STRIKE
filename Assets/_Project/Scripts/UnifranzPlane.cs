@@ -3,7 +3,8 @@ using UnityEngine;
 namespace Shmup {
     /// <summary>
     /// Bonus plane towing the UNIFRANZ banner. It crosses the arena without
-    /// shooting; shooting it down gives the player an extra life.
+    /// shooting; shooting it down gives the player fuel and an extra life.
+    /// Touching it repairs the player's plane and tops up the fuel tank.
     /// </summary>
     public class UnifranzPlane : Enemy {
         [Header("Flight")]
@@ -24,10 +25,14 @@ namespace Shmup {
 
         [Header("Reward")]
         [SerializeField] int extraLives = 1;
+        [Tooltip("Fuel given to the player when the plane is destroyed.")]
+        [SerializeField] int fuelOnDestroy = 25;
 
         [Header("Touch reward")]
         [Tooltip("Health the player gains when touching the plane.")]
         [SerializeField] int healthOnTouch = 30;
+        [Tooltip("Fuel the player gains when touching the plane.")]
+        [SerializeField] int fuelOnTouch = 15;
         [Tooltip("Destroy the plane after the player touches it.")]
         [SerializeField] bool destroyOnTouch = false;
 
@@ -36,6 +41,12 @@ namespace Shmup {
         float baseY;
         float elapsed;
         bool touched;
+
+        protected override void Awake() {
+            base.Awake();
+            // La avioneta de UNIFRANZ suelta bastante gasolina al caer.
+            SetFuelReward(fuelOnDestroy);
+        }
 
         /// <summary>-1 flies to the left (nose first), +1 flies to the right.</summary>
         public void Initialize(int travelDirection) {
@@ -107,8 +118,9 @@ namespace Shmup {
 
             touched = true;
             player.AddHealth(healthOnTouch);
+            player.AddFuel(fuelOnTouch);
             FloatingText.Spawn(transform.position + Vector3.up * 0.55f,
-                "+" + healthOnTouch + " HP", new Color(0.4f, 1f, 0.6f));
+                "+" + healthOnTouch + " HP  +" + fuelOnTouch + " FUEL", new Color(0.4f, 1f, 0.6f));
 
             if (destroyOnTouch) {
                 Destroy(gameObject);

@@ -14,6 +14,9 @@ namespace Shmup {
         [SerializeField] int fuelPerKill = 5;
         [SerializeField] int scorePerKill = 100;
 
+        /// <summary>Ajusta la gasolina que suelta este enemigo al caer.</summary>
+        public void SetFuelReward(int amount) => fuelPerKill = Mathf.Max(0, amount);
+
         protected override void Die() {
             SoundManager.PlayExplosion();
 
@@ -38,7 +41,7 @@ namespace Shmup {
             }
 
             try {
-                // Explosión de 16 fases (avión destruido, restos y humo).
+                // ExplosiÃ³n de 16 fases (aviÃ³n destruido, restos y humo).
                 ExplosionLibrary.PlayShipExplosion(transform.position, 0.62f, 1.15f, 136, 1.25f);
 
                 if (explosionPrefab != null) {

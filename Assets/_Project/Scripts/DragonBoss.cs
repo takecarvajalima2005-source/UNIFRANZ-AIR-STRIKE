@@ -30,13 +30,13 @@ namespace Shmup {
         [SerializeField] int beamDamage = 1;
         [Tooltip("Daño del súper rayo de las 3 cabezas a la vez.")]
         [SerializeField] int superBeamDamage = 3;
-        [SerializeField] float beamHitCooldown = 0.45f;
+        [SerializeField] float beamHitCooldown = 0.32f;
 
         public static bool ActiveFight { get; private set; }
 
         [Header("Rayos")]
         [Tooltip("Ancho visual del rayo en unidades del mundo.")]
-        [SerializeField] float beamWidth = 0.62f;
+        [SerializeField] float beamWidth = 0.72f;
         [Tooltip("Tiempo que tarda el rayo en aparecer desde la boca.")]
         [SerializeField] float beamFadeIn = 0.08f;
         [Tooltip("Tiempo que tarda el rayo en apagarse.")]
@@ -45,6 +45,14 @@ namespace Shmup {
         [SerializeField] float beamGrowTime = 0.1f;
         [Tooltip("Ondulacion leve del ancho mientras dispara.")]
         [SerializeField] float beamWidthPulse = 0.06f;
+
+        [Header("Efectos")]
+        [Tooltip("Tiempo de carga del rayo de una sola cabeza.")]
+        [SerializeField] float singleChargeTime = 0.42f;
+        [Tooltip("Cada cuanto aparece el impacto del rayo en el suelo.")]
+        [SerializeField] float impactInterval = 0.13f;
+        [Tooltip("Tamaño del orbe de carga en cada cabeza.")]
+        [SerializeField] float orbSize = 1.1f;
 
         const int HeadCount = 3;
 
@@ -65,6 +73,10 @@ namespace Shmup {
         Sprite raySprite;
 
         readonly SpriteRenderer[] beams = new SpriteRenderer[HeadCount];
+        readonly SpriteRenderer[] orbs = new SpriteRenderer[HeadCount];
+        Sprite orbSprite;
+        float orbBaseScale = 1f;
+        float nextImpactTime;
         // 0 = apagado, 1 = disparando. Se interpola para que el rayo no aparezca de golpe.
         readonly float[] beamStrength = new float[HeadCount];
         readonly float[] beamTarget = new float[HeadCount];
@@ -137,6 +149,23 @@ namespace Shmup {
                 beams[i] = beam;
             }
 
+            // Orbes de carga dorados en cada boca (como el brillo de Godzilla).
+            orbSprite = EffectLibrary.MuzzleBig;
+            if (orbSprite != null) {
+                orbBaseScale = 1f / Mathf.Max(0.001f, orbSprite.bounds.size.x);
+            }
+
+            for (int i = 0; i < HeadCount; i++) {
+                GameObject orbObject = new GameObject("DragonChargeOrb" + i);
+                orbObject.transform.SetParent(transform, false);
+                SpriteRenderer orb = orbObject.AddComponent<SpriteRenderer>();
+                orb.sprite = orbSprite;
+                orb.sortingOrder = 97;
+                orb.color = new Color(1f, 0.7f, 0.2f, 0.9f);
+                orb.enabled = false;
+                orbs[i] = orb;
+            }
+
             if (boss != null) {
                 boss.SetMinionsEnabled(false);
                 boss.SetHitsToKill(hitsToKill);
@@ -189,7 +218,7 @@ namespace Shmup {
 
             while (fighting && boss != null && !boss.IsDefeated) {
                 // Ataque 1: rayo de una sola cabeza (se turnan las 3).
-                yield return FireHeads(new[] { head % HeadCount });
+                yield return SingleAttack(head % HeadCount);
                 head++;
                 yield return new WaitForSeconds(singleShotInterval);
 
@@ -199,10 +228,34 @@ namespace Shmup {
             }
         }
 
-        IEnumerator FireHeads(int[] heads) {
-            if (fighting == false) yield break;
+        IEnumerator SingleAttack(int head) {
+            if (!fighting) yield break;
 
-            if (model != null) model.sprite = idleSprite;
+            int[] heads = { head };
+            if (model != null) {
+                model.sprite = idleSprite;
+                model.transform.localPosition = Vector3.zero;
+            }
+
+            SetOrbs(true, heads);
+            float t = 0f;
+            while (t < singleChargeTime && fighting) {
+                t += Time.deltaTime;
+                ShowOrbs(Mathf.Clamp01(t / singleChargeTime), heads);
+                if (model != null) {
+                    model.transform.localPosition = new Vector3(Mathf.Sin(t * 42f) * 0.03f, 0f, 0f);
+                }
+                yield return null;
+            }
+
+            SetOrbs(false, heads);
+            if (model != null) model.transform.localPosition = Vector3.zero;
+            if (!fighting) yield break;
+
+            SoundManager.PlayBeam();
+            ScreenShake.Shake(0.45f, 0.09f);
+            SpawnHeadBurst(head);
+
             beamDamageNow = beamDamage;
             beamWidthNow = 1f;
             ActivateBeams(heads);
@@ -213,27 +266,86 @@ namespace Shmup {
         IEnumerator ChargedAttack() {
             if (model != null && chargeSprite != null) model.sprite = chargeSprite;
 
+            int[] heads = { 0, 1, 2 };
+            SetOrbs(true, heads);
+
             float t = 0f;
-            while (t < chargeTime) {
+            float shakeStep = 0f;
+            while (t < chargeTime && fighting) {
                 t += Time.deltaTime;
+                float k = Mathf.Clamp01(t / chargeTime);
+                ShowOrbs(k, heads);
+
                 if (model != null) {
-                    float pulse = Mathf.PingPong(t * 7f, 1f);
-                    model.color = Color.Lerp(Color.white, new Color(1f, 0.78f, 0.35f), pulse);
+                    float pulse = Mathf.PingPong(t * 6f, 1f);
+                    model.color = Color.Lerp(Color.white, new Color(1f, 0.8f, 0.4f), pulse);
+                    model.transform.localPosition = new Vector3(
+                        Mathf.Sin(Time.time * 47f) * 0.05f,
+                        Mathf.Cos(Time.time * 39f) * 0.03f, 0f);
                 }
+
+                shakeStep -= Time.deltaTime;
+                if (shakeStep <= 0f) {
+                    shakeStep = 0.12f;
+                    ScreenShake.Shake(0.12f, 0.04f + 0.09f * k);
+                }
+
                 yield return null;
             }
 
+            SetOrbs(false, heads);
             if (model != null) {
                 model.color = Color.white;
+                model.transform.localPosition = Vector3.zero;
                 model.sprite = idleSprite;
             }
+            if (!fighting) yield break;
+
+            SoundManager.PlayBeam();
+            ScreenShake.Shake(1.2f, 0.26f);
+            for (int i = 0; i < HeadCount; i++) SpawnHeadBurst(i);
 
             beamDamageNow = superBeamDamage;
             beamWidthNow = 1.45f;
-            ActivateBeams(new[] { 0, 1, 2 });
-            ScreenShake.Shake(0.35f, 0.16f);
+            ActivateBeams(heads);
             yield return new WaitForSeconds(beamDuration * 1.2f);
             DeactivateAllBeams();
+        }
+
+        void SetOrbs(bool on, int[] heads) {
+            for (int i = 0; i < HeadCount; i++) {
+                bool active = false;
+                if (on) {
+                    for (int h = 0; h < heads.Length; h++) {
+                        if (heads[h] == i) { active = true; break; }
+                    }
+                }
+                if (orbs[i] != null) orbs[i].enabled = active;
+            }
+        }
+
+        void ShowOrbs(float t, int[] heads) {
+            for (int i = 0; i < heads.Length; i++) {
+                int index = heads[i];
+                if (index < 0 || index >= HeadCount || orbs[index] == null) continue;
+
+                Vector2 anchor = headAnchors[index];
+                orbs[index].transform.localPosition =
+                    new Vector3(anchor.x * displayedWidth, anchor.y * displayedHeight, 0f);
+
+                float grow = Mathf.Lerp(0.25f, 1f, t * t);
+                orbs[index].transform.localScale = Vector3.one * (orbBaseScale * orbSize * grow);
+                orbs[index].color = Color.Lerp(new Color(1f, 0.55f, 0.12f, 0.85f), Color.white, t);
+            }
+        }
+
+        void SpawnHeadBurst(int index) {
+            if (index < 0 || index >= HeadCount) return;
+            Vector2 anchor = headAnchors[index];
+            Vector3 position = transform.position +
+                new Vector3(anchor.x * displayedWidth, anchor.y * displayedHeight, 0f);
+            SpriteEffect.Spawn(EffectLibrary.ImpactBig, position, 0.6f, 0.26f, 0.05f, 131,
+                1.6f, Random.Range(0f, 360f));
         }
 
         void ActivateBeams(int[] heads) {
@@ -354,7 +466,30 @@ namespace Shmup {
             transform.position = new Vector3(x, y, 0f);
             AnimateBeams(Time.deltaTime);
             UpdateBeamGeometry();
+            SpawnBeamImpacts();
             DamagePlayerFromBeams();
+        }
+
+        /// <summary>Chispas/explosiones donde los rayos tocan el suelo.</summary>
+        void SpawnBeamImpacts() {
+            if (Time.time < nextImpactTime || cam == null) return;
+
+            bool any = false;
+            for (int i = 0; i < HeadCount; i++) {
+                SpriteRenderer beam = beams[i];
+                if (beam == null || !beam.enabled) continue;
+                if (beamStrength[i] < 0.4f || beamLength[i] < 0.6f) continue;
+
+                Vector3 basePosition = beam.transform.position + Vector3.down * (beamLength[i] * 0.5f);
+                basePosition.y = Mathf.Max(basePosition.y,
+                    cam.transform.position.y - cam.orthographicSize + 0.2f);
+
+                SpriteEffect.Spawn(EffectLibrary.ImpactBig, basePosition, 0.8f, 0.32f, 0.06f, 132,
+                    1.5f, Random.Range(0f, 360f));
+                any = true;
+            }
+
+            if (any) nextImpactTime = Time.time + impactInterval;
         }
 
         void DamagePlayerFromBeams() {
@@ -375,6 +510,7 @@ namespace Shmup {
                     point.y <= center.y + halfHeight &&
                     point.y >= center.y - halfHeight) {
                     player.TakeDamage(beamDamageNow);
+                    ScreenShake.Shake(0.22f, 0.07f);
                     nextBeamHit = Time.time + beamHitCooldown;
                     return;
                 }

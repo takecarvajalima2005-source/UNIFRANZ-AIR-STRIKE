@@ -3,7 +3,8 @@ using UnityEngine.InputSystem;
 
 namespace Shmup {
     /// <summary>
-    /// Niveles 5 y 6: por ahora son solo mapas de prueba, sin enemigos ni jefe.
+    /// Niveles 5, 6 y 8: mapas de prueba sin enemigos ni jefe. La avioneta
+    /// UNIFRANZ sigue apareciendo para dar gasolina y vida.
     /// El jugador puede volar para revisar el escenario. Pulsa L para volver al lobby.
     /// </summary>
     public class MapPreviewDirector : MonoBehaviour {
@@ -12,13 +13,6 @@ namespace Shmup {
 
             foreach (EnemySpawner spawner in FindObjectsOfType<EnemySpawner>()) {
                 if (spawner != null) spawner.StopSpawning();
-            }
-
-            foreach (UnifranzPlaneSpawner banner in FindObjectsOfType<UnifranzPlaneSpawner>()) {
-                if (banner != null) {
-                    banner.enabled = false;
-                    Destroy(banner); // also stops its spawn coroutine
-                }
             }
 
             foreach (Enemy enemy in FindObjectsOfType<Enemy>()) {
