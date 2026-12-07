@@ -54,7 +54,7 @@ namespace Shmup {
             int phase = LevelTheme.Phase(level);
             targetTint = Tints[phase];
 
-            string label = "NIVEL " + level + " · " + LevelTheme.DisplayName(level);
+            string label = "NIVEL " + LevelTheme.DisplayNumber(level) + " · " + LevelTheme.DisplayName(level);
 
             if (cycle != null) {
                 cycle.SetTimeOfDay(phase);

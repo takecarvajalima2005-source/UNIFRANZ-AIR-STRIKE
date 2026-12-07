@@ -288,8 +288,8 @@ namespace Shmup {
             }
 
             string label = unlocked
-                ? "NIVEL " + level + "\n" + LevelTheme.DisplayName(level)
-                : "NIVEL " + level + "\nPRÓXIMAMENTE";
+                ? "NIVEL " + LevelTheme.DisplayNumber(level) + "\n" + LevelTheme.DisplayName(level)
+                : "NIVEL " + LevelTheme.DisplayNumber(level) + "\nPRÓXIMAMENTE";
             TextMeshProUGUI text = CreateTmpLabel(go.transform, label, 26f * ui,
                 unlocked ? Color.white : new Color(0.6f, 0.6f, 0.65f));
             text.fontStyle = FontStyles.Bold;

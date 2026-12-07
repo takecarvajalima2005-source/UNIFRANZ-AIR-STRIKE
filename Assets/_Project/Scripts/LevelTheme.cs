@@ -32,6 +32,17 @@ namespace Shmup {
             return 0;
         }
 
+        /// <summary>
+        /// Número que ve el jugador (1..6). Los niveles ocultos ya no dejan
+        /// huecos: Santa Cruz se muestra como 5 y Pando como 6.
+        /// </summary>
+        public static int DisplayNumber(int level) {
+            for (int i = 0; i < CampaignLevels.Length; i++) {
+                if (CampaignLevels[i] == level) return i + 1;
+            }
+            return level;
+        }
+
         /// <summary>Resource name (inside a Resources folder) of the level background.</summary>
         public static string Background(int level) {
             switch (level) {

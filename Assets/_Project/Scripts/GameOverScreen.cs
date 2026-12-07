@@ -57,7 +57,7 @@ namespace Shmup {
 
             if (manager != null) {
                 TextMeshProUGUI levelName = CreateText(panel.transform, "LevelName",
-                    "NIVEL " + manager.Level + " · " + LevelTheme.DisplayName(manager.Level),
+                    "NIVEL " + LevelTheme.DisplayNumber(manager.Level) + " · " + LevelTheme.DisplayName(manager.Level),
                     34f, new Color(1f, 0.86f, 0.32f),
                     new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                     new Vector2(0f, -404f), new Vector2(1000f, 54f), true);

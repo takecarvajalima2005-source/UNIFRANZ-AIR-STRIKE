@@ -177,14 +177,15 @@ namespace Shmup {
 
             GameResults results = panel.GetComponent<GameResults>();
 
+            int nextDisplay = LevelTheme.DisplayNumber(nextLevel);
             TextMeshProUGUI title = CreateText(panel.transform, "Title",
-                "NIVEL " + (nextLevel - 1) + " COMPLETADO", 54f * ui, Gold,
+                "NIVEL " + Mathf.Max(1, nextDisplay - 1) + " COMPLETADO", 54f * ui, Gold,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -40f * ui), new Vector2(1400f, 90f * ui));
             title.outlineWidth = 0.16f;
             title.outlineColor = new Color(0.25f, 0.1f, 0f, 1f);
 
-            CreateText(panel.transform, "Next", "SIGUIENTE: NIVEL " + nextLevel + " · " + LevelTheme.DisplayName(nextLevel),
+            CreateText(panel.transform, "Next", "SIGUIENTE: NIVEL " + nextDisplay + " · " + LevelTheme.DisplayName(nextLevel),
                 30f * ui, Color.white,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -118f * ui), new Vector2(1200f, 50f * ui));
