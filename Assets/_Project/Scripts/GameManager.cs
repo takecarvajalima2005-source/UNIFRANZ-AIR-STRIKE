@@ -144,6 +144,11 @@ namespace Shmup {
                 gameObject.AddComponent<Level3Director>();
             }
 
+            // Nivel 3 (Cochabamba): dragón dorado de 3 cabezas como jefe final.
+            if (Level == 3 && GetComponent<DragonLevelDirector>() == null) {
+                gameObject.AddComponent<DragonLevelDirector>();
+            }
+
             // Nivel 4: La Paz navideña, con nieve animada y nubes suaves.
             if (Level == 4 && GetComponent<SnowEffect>() == null) {
                 gameObject.AddComponent<SnowEffect>();
@@ -153,8 +158,8 @@ namespace Shmup {
                 gameObject.AddComponent<Level4Director>();
             }
 
-            // Niveles solo de mapa: Cochabamba, Potosí, Tarija, Beni y Pando.
-            bool mapOnly = Level == 3 || Level == 5 || Level == 6 || Level == 8 || Level == 9;
+            // Niveles solo de mapa: Potosí, Tarija, Beni y Pando.
+            bool mapOnly = Level == 5 || Level == 6 || Level == 8 || Level == 9;
             if (mapOnly && GetComponent<MapPreviewDirector>() == null) {
                 gameObject.AddComponent<MapPreviewDirector>();
             }
