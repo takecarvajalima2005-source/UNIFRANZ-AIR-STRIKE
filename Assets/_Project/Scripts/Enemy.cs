@@ -12,7 +12,7 @@ namespace Shmup {
         [Header("Reward")]
         [Tooltip("Fuel given to the player when this enemy is destroyed.")]
         [SerializeField] int fuelPerKill = 5;
-        [SerializeField] int scorePerKill = 10;
+        [SerializeField] int scorePerKill = 100;
 
         protected override void Die() {
             SoundManager.PlayExplosion();

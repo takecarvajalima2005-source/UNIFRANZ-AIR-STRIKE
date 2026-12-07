@@ -9,6 +9,10 @@ namespace Shmup {
         [SerializeField] GameObject explosionPrefab;
         [Tooltip("Player shots needed to destroy the boss.")]
         [SerializeField] int hitsToKill = 60;
+        [Tooltip("Puntos que da cada impacto al jefe.")]
+        [SerializeField] int scorePerHit = 25;
+        [Tooltip("Puntos extra al destruir al jefe.")]
+        [SerializeField] int scoreOnDefeat = 3000;
         float health;
         int hitsTaken;
         bool defeated;
@@ -103,6 +107,9 @@ namespace Shmup {
             if (hits == 0) return;
 
             hitsTaken += hits;
+            if (scorePerHit > 0 && GameManager.Instance != null) {
+                GameManager.Instance.AddScore(scorePerHit * hits);
+            }
             OnHealthChanged?.Invoke();
             if (hitsTaken >= hitsToKill) {
                 defeated = true;
@@ -162,6 +169,7 @@ namespace Shmup {
             // Guarantee the results screen even if something else happens the
             // same frame (the player dying, a delayed health read, etc.).
             if (GameManager.Instance != null) {
+                if (scoreOnDefeat > 0) GameManager.Instance.AddScore(scoreOnDefeat);
                 GameManager.Instance.OnBossDefeated();
             }
 
