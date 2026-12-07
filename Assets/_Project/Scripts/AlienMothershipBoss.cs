@@ -14,6 +14,7 @@ namespace Shmup {
     ///     ataca con ráfagas seguidas y con dos orbes potentes por descarga.
     ///
     /// El jefe aguanta 160 impactos en esta fase (lo configura Level9Director).
+    /// La avioneta UNIFRANZ sigue cruzando el nivel para dar gasolina y vida.
     /// </summary>
     [RequireComponent(typeof(Boss))]
     public class AlienMothershipBoss : MonoBehaviour {

@@ -223,13 +223,14 @@ namespace Shmup {
             }
 
             const int columns = 3;
-            float gap = 220f * ui;
-            for (int i = 0; i < LevelTheme.MaxLevel; i++) {
-                int level = i + 1;
+            float gap = 250f * ui;
+            int[] levels = LevelTheme.CampaignLevels;
+            for (int i = 0; i < levels.Length; i++) {
+                int level = levels[i];
                 int row = i / columns;
                 int col = i % columns;
-                float x = (col - (columns - 1) * 0.5f) * gap;
-                float y = (1 - row) * gap - 20f * ui;
+                float x = (col - (columns - 1) * 0.5f) * 220f * ui;
+                float y = (0.5f - row) * gap - 10f * ui;
                 CreateLevelButton(levelPanel.transform, level, new Vector2(x, y), 190f * ui, ui);
             }
 

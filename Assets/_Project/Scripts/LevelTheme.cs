@@ -11,6 +11,27 @@ namespace Shmup {
         /// <summary>How many levels actually exist right now (raise as you add them).</summary>
         public const int AvailableLevels = 9;
 
+        /// <summary>
+        /// Niveles que se muestran y se juegan en la campaña. Los que solo eran
+        /// mapa (Potosí, Tarija y Beni) quedan ocultos hasta tener contenido.
+        /// </summary>
+        public static readonly int[] CampaignLevels = { 1, 2, 3, 4, 7, 9 };
+
+        public static bool IsPlayable(int level) {
+            for (int i = 0; i < CampaignLevels.Length; i++) {
+                if (CampaignLevels[i] == level) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Siguiente nivel jugable (0 si ya no hay más).</summary>
+        public static int NextPlayable(int level) {
+            for (int i = 0; i < CampaignLevels.Length - 1; i++) {
+                if (CampaignLevels[i] == level) return CampaignLevels[i + 1];
+            }
+            return 0;
+        }
+
         /// <summary>Resource name (inside a Resources folder) of the level background.</summary>
         public static string Background(int level) {
             switch (level) {

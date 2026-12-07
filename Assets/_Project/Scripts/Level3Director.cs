@@ -53,7 +53,7 @@ namespace Shmup {
             StartCoroutine(IntroRoutine());
         }
 
-        /// <summary>Nivel 3: nada de aviones enemigos, aliados ni carteles.</summary>
+        /// <summary>Nivel 3: nada de aviones enemigos; la avioneta UNIFRANZ sí aparece.</summary>
         void DisableOtherAircraft() {
             foreach (EnemySpawner spawner in spawners) {
                 if (spawner != null) spawner.StopSpawning();

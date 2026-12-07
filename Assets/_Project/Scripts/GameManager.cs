@@ -87,6 +87,11 @@ namespace Shmup {
                 GameProgress.Reset();
             }
 
+            // Elige el nivel respetando la campaña visible.
+            if (!LevelTheme.IsPlayable(Level)) {
+                Level = 1;
+            }
+
             player = GameObject.FindGameObjectWithTag("Player").GetComponent<Player>();
             boss = GameObject.FindGameObjectWithTag("Boss").GetComponent<Boss>();
 
@@ -239,8 +244,9 @@ namespace Shmup {
                     winDelay += Time.deltaTime;
                     if (winDelay >= victoryResultsDelay) {
                         resultsShown = true;
-                        if (Level < LevelTheme.AvailableLevels) {
-                            GameResults.ShowLevelComplete(Level + 1);
+                        int next = LevelTheme.NextPlayable(Level);
+                        if (next > 0) {
+                            GameResults.ShowLevelComplete(next);
                         } else {
                             GameResults.Show();
                         }
@@ -369,7 +375,9 @@ namespace Shmup {
         public void ContinueToNextLevel() {
             GameProgress.Lives = Lives;
             GameProgress.Score = score;
-            GameProgress.PendingNextLevel = Mathf.Min(Level + 1, LevelTheme.MaxLevel);
+
+            int next = LevelTheme.NextPlayable(Level);
+            GameProgress.PendingNextLevel = next > 0 ? next : Level;
             Time.timeScale = 1f;
             Debug.Log("[GameManager] ContinueToNextLevel -> " + GameProgress.PendingNextLevel);
 
