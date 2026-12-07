@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Shmup {
-    /// <summary>Pantalla de GAME OVER con dos botones: volver a jugar o salir.</summary>
+    /// <summary>Pantalla de GAME OVER con arte arcade y dos botones: volver a jugar o salir.</summary>
     public class GameOverScreen : MonoBehaviour {
+        const float StatsHeight = 78f;
+
         public static void Show() {
             if (Object.FindFirstObjectByType<GameOverScreen>() != null) return;
 
@@ -26,29 +28,78 @@ namespace Shmup {
             rect.offsetMax = Vector2.zero;
 
             Image background = panel.GetComponent<Image>();
-            background.color = new Color(0.02f, 0.01f, 0.03f, 0.86f);
+            background.color = new Color(0.02f, 0.01f, 0.03f, 0.88f);
             background.raycastTarget = true;
-
-            CreateText(panel.transform, "Title", "GAME OVER", 76f, new Color(1f, 0.22f, 0.2f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -150f), new Vector2(1200f, 110f), true);
 
             GameManager manager = GameManager.Instance;
             int score = manager != null ? manager.GetScore() : 0;
-            CreateText(panel.transform, "Score", "SCORE: " + score, 36f, Color.white,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 20f), new Vector2(900f, 60f), false);
+            int lives = manager != null ? manager.Lives : 0;
 
-            CreateButton(panel.transform, "Retry", "VOLVER A JUGAR", new Vector2(-190f, 0f),
-                new Color(0.12f, 0.55f, 0.24f, 1f));
-            CreateButton(panel.transform, "Exit", "SALIR", new Vector2(190f, 0f),
-                new Color(0.72f, 0.12f, 0.16f, 1f));
+            // Marcadores arcade en la parte de arriba.
+            ArcadeUI.CreateStatBadge(panel.transform, "LivesBadge", "ui_hud_lives", lives.ToString(),
+                StatsHeight, new Vector2(-172f, -22f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                0.79f, 0.22f, 0.94f, 0.80f, TextAlignmentOptions.Center);
+
+            ArcadeUI.CreateStatBadge(panel.transform, "ScoreBadge", "ui_hud_score", score.ToString(),
+                StatsHeight, new Vector2(176f, -22f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                0.61f, 0.22f, 0.94f, 0.80f, TextAlignmentOptions.MidlineRight);
+
+            Sprite titleSprite = ArcadeUI.Load("ui_title_gameover");
+            if (titleSprite != null) {
+                ArcadeUI.CreateImage(panel.transform, "Title", titleSprite, new Vector2(560f, 230f),
+                    new Vector2(0f, -150f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            } else {
+                CreateText(panel.transform, "Title", "GAME OVER", 76f, new Color(1f, 0.22f, 0.2f),
+                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -150f), new Vector2(1200f, 110f), true);
+            }
+
+            if (manager != null) {
+                TextMeshProUGUI levelName = CreateText(panel.transform, "LevelName",
+                    "NIVEL " + manager.Level + " · " + LevelTheme.DisplayName(manager.Level),
+                    34f, new Color(1f, 0.86f, 0.32f),
+                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -404f), new Vector2(1000f, 54f), true);
+                levelName.outlineColor = new Color(0.16f, 0.08f, 0f, 1f);
+            }
+
+            BuildButtons(panel.transform);
 
             Time.timeScale = 0f;
             AudioListener.pause = false;
         }
 
-        static void CreateButton(Transform parent, string name, string label, Vector2 position, Color color) {
+        static void BuildButtons(Transform parent) {
+            if (ArcadeUI.CreateArtButton(parent, "Retry", "ui_btn_retry", new Vector2(-173f, 132f),
+                    340f, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Retry) != null) {
+                ArcadeUI.CreateArtButton(parent, "Exit", "ui_btn_exit", new Vector2(175f, 132f),
+                    322f, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Exit);
+                return;
+            }
+
+            CreateButton(parent, "Retry", "VOLVER A JUGAR", new Vector2(-190f, 0f),
+                new Color(0.12f, 0.55f, 0.24f, 1f), Retry);
+            CreateButton(parent, "Exit", "SALIR", new Vector2(190f, 0f),
+                new Color(0.72f, 0.12f, 0.16f, 1f), Exit);
+        }
+
+        static void Retry() {
+            if (GameManager.Instance != null) GameManager.Instance.RetryAfterGameOver();
+        }
+
+        static void Exit() {
+            // SALIR cierra el juego, igual que el botón del menú principal.
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            GameSave.Clear();
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
+        static void CreateButton(Transform parent, string name, string label, Vector2 position,
+            Color color, UnityEngine.Events.UnityAction action) {
             GameObject go = new GameObject(name,
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -74,16 +125,7 @@ namespace Shmup {
             colors.selectedColor = Color.white;
             colors.fadeDuration = 0.08f;
             button.colors = colors;
-
-            if (name == "Retry") {
-                button.onClick.AddListener(() => {
-                    if (GameManager.Instance != null) GameManager.Instance.RetryAfterGameOver();
-                });
-            } else {
-                button.onClick.AddListener(() => {
-                    if (GameManager.Instance != null) GameManager.Instance.ReturnToLobby();
-                });
-            }
+            button.onClick.AddListener(action);
 
             CreateText(go.transform, "Label", label, 24f, Color.white,
                 Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, true);

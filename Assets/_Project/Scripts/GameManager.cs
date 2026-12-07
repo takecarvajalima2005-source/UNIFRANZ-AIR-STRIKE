@@ -49,6 +49,7 @@ namespace Shmup {
         bool resultsShown;
         bool gameOverSound;
         bool gameOverShown;
+        bool debugGameOver;
 
         public bool IsGameOver() {
             if (player == null) return false;
@@ -171,6 +172,9 @@ namespace Shmup {
                 StartCoroutine(TestLobbyDebugRoutine());
             }
 
+            // -gameover se lee antes de consumir los atajos de consola.
+            debugGameOver = DebugLaunch.HasFlag("-gameover");
+
             // A partir de aquí los atajos de consola ya no se repiten.
             DebugLaunch.MarkFirstLevelUsed();
         }
@@ -197,6 +201,16 @@ namespace Shmup {
             } else if (Level == 3 && player != null) {
                 player.SetHitsToDie(playerHitsLevel3);
             }
+
+            // Atajo de pruebas: -gameover abre la pantalla de derrota.
+            if (debugGameOver) {
+                StartCoroutine(ShowGameOverDebugRoutine());
+            }
+        }
+
+        IEnumerator ShowGameOverDebugRoutine() {
+            yield return new WaitForSeconds(2.5f);
+            GameOverScreen.Show();
         }
 
         /// <summary>Impactos que necesita Godzilla para caer en el nivel 3.</summary>

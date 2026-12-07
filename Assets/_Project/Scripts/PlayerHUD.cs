@@ -34,11 +34,18 @@ namespace Shmup {
         [SerializeField] Sprite[] healthFrames;
         [SerializeField] Sprite[] fuelFrames;
 
+        [Header("Arcade badges")]
+        [Tooltip("Dibuja los marcos SCORE / LIVES del arte arcade con los valores reales.")]
+        [SerializeField] bool useArcadeBadges = true;
+
         bool useHealthFrames => healthFrames != null && healthFrames.Length > 0;
         bool useFuelFrames => fuelFrames != null && fuelFrames.Length > 0;
 
         TextMeshProUGUI healthText;
         TextMeshProUGUI fuelText;
+
+        bool arcadeScore;
+        bool arcadeLives;
 
         float shownHealth = 1f;
         float shownFuel = 1f;
@@ -65,7 +72,83 @@ namespace Shmup {
                 livesText.outlineColor = new Color(0.25f, 0.02f, 0.02f, 1f);
             }
 
+            if (useArcadeBadges) BuildBadges();
+
             ready = healthBar != null && fuelBar != null;
+        }
+
+        /// <summary>
+        /// Coloca los marcos arcade de SCORE y LIVES debajo del menú hamburguesa y
+        /// mueve los números reales dentro de su ventana, tapando los del dibujo.
+        /// </summary>
+        void BuildBadges() {
+            arcadeScore = BuildBadge(scoreText, "ui_hud_score", new Vector2(-24f, -96f),
+                0.615f, 0.22f, 0.94f, 0.80f, TextAlignmentOptions.MidlineRight);
+
+            arcadeLives = BuildBadge(livesText, "ui_hud_lives", new Vector2(-24f, -174f),
+                0.785f, 0.22f, 0.94f, 0.80f, TextAlignmentOptions.Center);
+        }
+
+        bool BuildBadge(TextMeshProUGUI label, string spriteName, Vector2 position,
+            float slotMinX, float slotMinY, float slotMaxX, float slotMaxY,
+            TextAlignmentOptions alignment) {
+            if (label == null) return false;
+
+            Sprite art = ArcadeUI.Load(spriteName);
+            if (art == null) return false;
+
+            Transform parent = label.transform.parent;
+            int siblingIndex = label.transform.GetSiblingIndex();
+
+            GameObject badgeGo = new GameObject(label.name + "Badge",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            badgeGo.layer = label.gameObject.layer;
+            badgeGo.transform.SetParent(parent, false);
+            badgeGo.transform.SetSiblingIndex(siblingIndex);
+
+            const float height = 64f;
+            float width = height * (art.rect.width / art.rect.height);
+
+            RectTransform rect = badgeGo.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(width, height);
+
+            Image image = badgeGo.GetComponent<Image>();
+            image.sprite = art;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+
+            GameObject slotGo = new GameObject("ValueSlot", typeof(RectTransform));
+            slotGo.layer = badgeGo.layer;
+            slotGo.transform.SetParent(badgeGo.transform, false);
+
+            RectTransform slot = slotGo.GetComponent<RectTransform>();
+            slot.anchorMin = new Vector2(slotMinX, slotMinY);
+            slot.anchorMax = new Vector2(slotMaxX, slotMaxY);
+            slot.offsetMin = Vector2.zero;
+            slot.offsetMax = Vector2.zero;
+
+            label.transform.SetParent(slot, false);
+            RectTransform labelRect = label.rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.pivot = new Vector2(0.5f, 0.5f);
+            labelRect.offsetMin = new Vector2(3f, 0f);
+            labelRect.offsetMax = new Vector2(-3f, 0f);
+
+            if (TMP_Settings.defaultFontAsset != null) label.font = TMP_Settings.defaultFontAsset;
+            label.enableAutoSizing = false;
+            label.fontSize = height * 0.42f;
+            label.alignment = alignment;
+            label.color = new Color(1f, 0.85f, 0.24f, 1f);
+            label.fontStyle = FontStyles.Bold;
+            label.outlineWidth = 0.18f;
+            label.outlineColor = new Color(0.18f, 0.09f, 0f, 1f);
+            label.text = "0";
+            return true;
         }
 
         static TextMeshProUGUI FindLabel(string name) {
@@ -113,8 +196,12 @@ namespace Shmup {
             if (healthText != null) healthText.text = Mathf.CeilToInt(health * 100f) + "%";
             if (fuelText != null) fuelText.text = Mathf.CeilToInt(fuel * 100f) + "%";
 
-            if (scoreText != null) scoreText.text = "SCORE: " + gm.GetScore();
-            if (livesText != null) livesText.text = "LIVES: " + gm.Lives;
+            if (scoreText != null) {
+                scoreText.text = arcadeScore ? gm.GetScore().ToString() : "SCORE: " + gm.GetScore();
+            }
+            if (livesText != null) {
+                livesText.text = arcadeLives ? gm.Lives.ToString() : "LIVES: " + gm.Lives;
+            }
         }
 
         static int FrameIndex(float value, int count) {

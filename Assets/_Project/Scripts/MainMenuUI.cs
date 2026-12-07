@@ -132,7 +132,9 @@ namespace Shmup {
 
             Sprite cover = Resources.Load<Sprite>("MenuCover");
             Sprite playSprite = Resources.Load<Sprite>("MenuPlay");
+            // El botón de salir del menú conserva el arte de siempre (QUIT).
             Sprite quitSprite = Resources.Load<Sprite>("MenuQuit");
+            if (quitSprite == null) quitSprite = Resources.Load<Sprite>("UI/ui_btn_exit");
             if (cover == null || playSprite == null || quitSprite == null) {
                 Debug.LogWarning("MainMenu: missing cover/button sprites in Resources.");
                 return;
@@ -174,7 +176,7 @@ namespace Shmup {
             newPlayButton = CreateButton(canvasTransform, "PlayButton", playSprite, Play,
                 new Vector2(0f, 300f * ui), 430f * ui);
             newQuitButton = CreateButton(canvasTransform, "QuitButton", quitSprite, Quit,
-                new Vector2(0f, 160f * ui), 430f * ui);
+                new Vector2(0f, 150f * ui), 340f * ui);
 
             // Level picker button + hidden panel.
             CreateMenuButton(canvasTransform, "NIVELES", new Vector2(0f, 50f * ui), OpenLevelPanel,
@@ -204,12 +206,21 @@ namespace Shmup {
             background.color = new Color(0.02f, 0.04f, 0.07f, 0.94f);
             background.raycastTarget = true;
 
-            TextMeshProUGUI title = CreateTmpLabel(levelPanel.transform, "SELECCIONA NIVEL", 56f * ui, Color.white);
-            RectTransform titleRect = title.rectTransform;
-            titleRect.anchorMin = titleRect.anchorMax = new Vector2(0.5f, 1f);
-            titleRect.pivot = new Vector2(0.5f, 1f);
-            titleRect.anchoredPosition = new Vector2(0f, -90f * ui);
-            titleRect.sizeDelta = new Vector2(1200f, 90f * ui);
+            TextMeshProUGUI title = null;
+            Sprite titleSprite = ArcadeUI.Load("ui_title_level");
+            if (titleSprite != null) {
+                float titleWidth = 380f * ui;
+                ArcadeUI.CreateImage(levelPanel.transform, "LevelTitle", titleSprite,
+                    new Vector2(titleWidth, titleWidth * (titleSprite.rect.height / titleSprite.rect.width)),
+                    new Vector2(0f, -30f * ui), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            } else {
+                title = CreateTmpLabel(levelPanel.transform, "SELECCIONA NIVEL", 56f * ui, Color.white);
+                RectTransform titleRect = title.rectTransform;
+                titleRect.anchorMin = titleRect.anchorMax = new Vector2(0.5f, 1f);
+                titleRect.pivot = new Vector2(0.5f, 1f);
+                titleRect.anchoredPosition = new Vector2(0f, -90f * ui);
+                titleRect.sizeDelta = new Vector2(1200f, 90f * ui);
+            }
 
             const int columns = 3;
             float gap = 220f * ui;
@@ -218,12 +229,16 @@ namespace Shmup {
                 int row = i / columns;
                 int col = i % columns;
                 float x = (col - (columns - 1) * 0.5f) * gap;
-                float y = (1 - row) * gap;
+                float y = (1 - row) * gap - 20f * ui;
                 CreateLevelButton(levelPanel.transform, level, new Vector2(x, y), 190f * ui, ui);
             }
 
-            CreateMenuButton(levelPanel.transform, "VOLVER", new Vector2(0f, 70f * ui), CloseLevelPanel,
-                new Color(0.5f, 0.2f, 0.2f, 1f), ui);
+            if (ArcadeUI.CreateArtButton(levelPanel.transform, "BackButton", "ui_btn_back",
+                    new Vector2(0f, 58f * ui), 260f * ui, new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0.5f), CloseLevelPanel) == null) {
+                CreateMenuButton(levelPanel.transform, "VOLVER", new Vector2(0f, 70f * ui),
+                    CloseLevelPanel, new Color(0.5f, 0.2f, 0.2f, 1f), ui);
+            }
 
             levelPanel.SetActive(false);
         }
@@ -241,7 +256,11 @@ namespace Shmup {
             rect.sizeDelta = new Vector2(size, size * 0.75f);
 
             Image image = go.GetComponent<Image>();
-            image.color = unlocked ? new Color(0.9f, 0.5f, 0.1f, 0.96f) : new Color(0.22f, 0.23f, 0.27f, 0.92f);
+            image.sprite = ArcadeUI.Rounded(
+                unlocked ? new Color(0.07f, 0.11f, 0.23f, 1f) : new Color(0.08f, 0.09f, 0.12f, 1f),
+                unlocked ? new Color(1f, 0.72f, 0.15f, 1f) : new Color(0.34f, 0.36f, 0.42f, 1f));
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
             image.raycastTarget = true;
 
             Button button = go.GetComponent<Button>();
@@ -273,7 +292,9 @@ namespace Shmup {
             rect.sizeDelta = new Vector2(330f * ui, 64f * ui);
 
             Image image = go.GetComponent<Image>();
-            image.color = color;
+            image.sprite = ArcadeUI.Rounded(color * 0.55f, new Color(1f, 0.72f, 0.15f, 1f));
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
             image.raycastTarget = true;
 
             Button button = go.GetComponent<Button>();

@@ -104,8 +104,10 @@ namespace Shmup {
             rect.sizeDelta = new Vector2(220f, 244f);
 
             Image image = menuPanel.GetComponent<Image>();
-            image.sprite = WhiteSprite();
-            image.color = PanelColor;
+            image.sprite = ArcadeUI.Rounded(new Color(0.04f, 0.05f, 0.08f, 1f),
+                new Color(0.62f, 0.14f, 0.16f, 1f));
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
             image.raycastTarget = true;
 
             pauseButton = CreateMenuButton(menuPanel.transform, "PauseButton", "PAUSA", PauseColor,
@@ -136,8 +138,9 @@ namespace Shmup {
             rect.sizeDelta = new Vector2(200f, 46f);
 
             Image image = go.GetComponent<Image>();
-            image.sprite = WhiteSprite();
-            image.color = color;
+            image.sprite = ArcadeUI.Rounded(color * 0.78f, Color.Lerp(color, Color.white, 0.35f));
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
             image.raycastTarget = true;
 
             Button button = go.GetComponent<Button>();
@@ -226,8 +229,9 @@ namespace Shmup {
             rect.sizeDelta = new Vector2(205f, 58f);
 
             Image image = go.GetComponent<Image>();
-            image.sprite = WhiteSprite();
-            image.color = color;
+            image.sprite = ArcadeUI.Rounded(color * 0.78f, Color.Lerp(color, Color.white, 0.35f));
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
             image.raycastTarget = true;
 
             Button button = go.GetComponent<Button>();
