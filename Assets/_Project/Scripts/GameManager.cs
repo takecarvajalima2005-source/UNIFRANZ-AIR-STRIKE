@@ -55,7 +55,13 @@ namespace Shmup {
             if (player == null) return false;
             if (player.IsDeathSequencePlaying) return false;
 
-            return player.GetHealthNormalized() <= 0 || player.GetFuelNormalized() <= 0;
+            bool dead = player.GetHealthNormalized() <= 0 || player.GetFuelNormalized() <= 0;
+            if (!dead) return false;
+
+            // Si todavía quedan vidas, primero debe consumirse una y reaparecer.
+            // Esto evita que el GAME OVER aparezca con las 3 vidas intactas
+            // cuando el combustible llega a cero en el mismo frame.
+            return Lives <= 0;
         }
         public bool IsGameWon { get; private set; }
 

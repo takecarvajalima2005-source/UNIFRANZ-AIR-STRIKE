@@ -78,6 +78,11 @@ namespace Shmup {
 
             bool hasExtraLife = GameManager.Instance != null && GameManager.Instance.ConsumeLife();
 
+            if (GameManager.Instance != null) {
+                FloatingText.Spawn(transform.position + Vector3.up * 1.8f, "-1 VIDA",
+                    new Color(1f, 0.38f, 0.32f));
+            }
+
             SetControlsEnabled(false);
             SetVisualsActive(false);
             PlayDeathExplosion();
