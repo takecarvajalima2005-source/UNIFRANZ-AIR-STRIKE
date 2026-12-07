@@ -10,7 +10,8 @@ namespace Shmup {
         InputAction fireAction;
         
         public Vector2 Move => moveAction.ReadValue<Vector2>();
-        public bool Fire => fireAction.ReadValue<float>() > 0f;
+        public bool Fire => fireAction.ReadValue<float>() > 0f
+            || (Gamepad.current != null && Gamepad.current.buttonSouth.isPressed);
 
         void Start() {
             playerInput = GetComponent<PlayerInput>();

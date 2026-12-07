@@ -124,8 +124,9 @@ namespace Shmup {
                 return true;
             }
 
+            // Botón X del mando (el LB queda para la pausa).
             Gamepad gamepad = Gamepad.current;
-            return gamepad != null && gamepad.leftShoulder.wasPressedThisFrame;
+            return gamepad != null && gamepad.buttonWest.wasPressedThisFrame;
         }
 
         /// <summary>Suma cargas extra (el nivel 3 regala apoyo aéreo).</summary>

@@ -22,12 +22,16 @@ namespace Shmup {
         Vector3 currentVelocity;
         Vector3 targetPosition;
 
+        /// <summary>Multiplicador de velocidad (turbo). Lo controla PlayerAbilities.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         void Start() {
             input = GetComponent<InputReader>();
         }
 
         void Update() {
-            targetPosition += new Vector3(input.Move.x, input.Move.y, 0f) * (speed * Time.deltaTime);
+            float currentSpeed = speed * Mathf.Max(0.1f, SpeedMultiplier);
+            targetPosition += new Vector3(input.Move.x, input.Move.y, 0f) * (currentSpeed * Time.deltaTime);
 
             // Calculate the min and max X and Y positions for the player based on the camera view
             var minPlayerX = cameraFollow.position.x + minX;

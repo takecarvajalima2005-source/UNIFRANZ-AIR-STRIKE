@@ -139,6 +139,11 @@ namespace Shmup {
                 gameObject.AddComponent<AllySquadron>();
             }
 
+            // Habilidades del mando: rayo (Y) y turbo (B).
+            if (player != null && player.GetComponent<PlayerAbilities>() == null) {
+                player.gameObject.AddComponent<PlayerAbilities>();
+            }
+
             // Nivel 2: presentación del jefe, oleada de 45 aliens y jefe final.
             if (Level == 2 && GetComponent<Level2Director>() == null) {
                 gameObject.AddComponent<Level2Director>();

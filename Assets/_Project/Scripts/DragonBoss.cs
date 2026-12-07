@@ -206,6 +206,7 @@ namespace Shmup {
                 fightRoutine = null;
             }
             HideAllBeams();
+            SoundManager.StopDragonRoar();
             if (model != null) {
                 model.color = Color.white;
                 if (idleSprite != null) model.sprite = idleSprite;
@@ -252,6 +253,7 @@ namespace Shmup {
             if (model != null) model.transform.localPosition = Vector3.zero;
             if (!fighting) yield break;
 
+            SoundManager.PlayDragonRoar();
             SoundManager.PlayBeam();
             ScreenShake.Shake(0.45f, 0.09f);
             SpawnHeadBurst(head);
@@ -301,6 +303,7 @@ namespace Shmup {
             }
             if (!fighting) yield break;
 
+            SoundManager.PlayDragonRoar();
             SoundManager.PlayBeam();
             ScreenShake.Shake(1.2f, 0.26f);
             for (int i = 0; i < HeadCount; i++) SpawnHeadBurst(i);

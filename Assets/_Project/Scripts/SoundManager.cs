@@ -16,6 +16,7 @@ namespace Shmup {
         AudioSource sfxSource;
         AudioSource voiceSource;
         AudioSource musicSource;
+        AudioSource dragonSource;
 
         AudioClip shootClip;
         AudioClip explosionClip;
@@ -60,6 +61,12 @@ namespace Shmup {
             musicSource.spatialBlend = 0f;
             musicSource.loop = true;
             musicSource.volume = musicVolume;
+
+            // Voz propia del dragón: así su grito no corta el sonido del rayo.
+            dragonSource = gameObject.AddComponent<AudioSource>();
+            dragonSource.playOnAwake = false;
+            dragonSource.spatialBlend = 0f;
+            dragonSource.loop = false;
 
             BuildClips();
         }
@@ -110,6 +117,25 @@ namespace Shmup {
         public static void PlayGameOver() { if (Instance != null) Instance.Play(Instance.gameOverClip); }
         public static void PlayGodzillaRoar() { if (Instance != null) Instance.PlayVoice(Instance.roarClip); }
         public static void PlayBeam() { if (Instance != null) Instance.PlayVoice(Instance.beamClip); }
+
+        /// <summary>Grito del dragón dorado (nivel 3) al disparar sus rayos.</summary>
+        public static void PlayDragonRoar() {
+            if (Instance == null || Instance.dragonSource == null || Instance.roarClip == null) return;
+
+            Instance.dragonSource.Stop();
+            Instance.dragonSource.clip = Instance.roarClip;
+            Instance.dragonSource.pitch = 1.22f; // más agudo que Godzilla: grito de dragón
+            Instance.dragonSource.loop = false;
+            Instance.dragonSource.volume = Mathf.Clamp01(Instance.sfxVolume * 1.15f);
+            Instance.dragonSource.Play();
+        }
+
+        /// <summary>Corta el grito del dragón al terminar la pelea o salir del nivel.</summary>
+        public static void StopDragonRoar() {
+            if (Instance != null && Instance.dragonSource != null) {
+                Instance.dragonSource.Stop();
+            }
+        }
 
         /// <summary>Música de Shin Godzilla en el nivel 3 (en bucle).</summary>
         public static void PlayGodzillaMusic() {

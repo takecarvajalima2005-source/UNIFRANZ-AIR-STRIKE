@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Shmup {
@@ -270,6 +271,8 @@ namespace Shmup {
                 return;
             }
 
+            HandlePauseInput();
+
             bool pausedNow = paused || Time.timeScale <= 0.0001f;
             pauseButton.interactable = !pausedNow;
             playButton.interactable = pausedNow;
@@ -283,6 +286,23 @@ namespace Shmup {
             if (dialogOpen) return;
             menuOpen = !menuOpen;
             menuPanel.SetActive(menuOpen);
+        }
+
+        /// <summary>Pausa y reanudar con el mando (LB/RB, Start/Select) o el teclado.</summary>
+        void HandlePauseInput() {
+            Gamepad pad = Gamepad.current;
+            Keyboard keyboard = Keyboard.current;
+
+            bool pausePressed = (pad != null &&
+                    (pad.leftShoulder.wasPressedThisFrame || pad.startButton.wasPressedThisFrame))
+                || (keyboard != null && keyboard.pKey.wasPressedThisFrame);
+
+            bool playPressed = (pad != null &&
+                    (pad.rightShoulder.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame))
+                || (keyboard != null && keyboard.enterKey.wasPressedThisFrame);
+
+            if (pausePressed) PauseGame();
+            if (playPressed) ResumeGame();
         }
 
         void PauseGame() {

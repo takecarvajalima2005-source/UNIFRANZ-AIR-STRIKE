@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Shmup {
@@ -85,6 +86,21 @@ namespace Shmup {
 
         static void Retry() {
             if (GameManager.Instance != null) GameManager.Instance.RetryAfterGameOver();
+        }
+
+        /// <summary>Con el mando: A reintenta y B sale.</summary>
+        void Update() {
+            Gamepad pad = Gamepad.current;
+            Keyboard keyboard = Keyboard.current;
+
+            bool retry = (pad != null && pad.buttonSouth.wasPressedThisFrame)
+                || (keyboard != null && (keyboard.enterKey.wasPressedThisFrame
+                    || keyboard.spaceKey.wasPressedThisFrame));
+            bool quit = (pad != null && pad.buttonEast.wasPressedThisFrame)
+                || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame);
+
+            if (retry) Retry();
+            else if (quit) Exit();
         }
 
         static void Exit() {

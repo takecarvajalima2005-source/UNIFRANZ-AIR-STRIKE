@@ -36,6 +36,21 @@ namespace Shmup {
         void Update() {
             if (started) return;
 
+            // Mando: A empieza, X abre niveles, B sale.
+            Gamepad pad = Gamepad.current;
+            if (pad != null) {
+                if (levelPanel != null && levelPanel.activeSelf) {
+                    if (pad.buttonEast.wasPressedThisFrame) {
+                        CloseLevelPanel();
+                        return;
+                    }
+                } else {
+                    if (pad.buttonSouth.wasPressedThisFrame) { Play(); return; }
+                    if (pad.buttonWest.wasPressedThisFrame) { OpenLevelPanel(); return; }
+                    if (pad.buttonEast.wasPressedThisFrame) { Quit(); return; }
+                }
+            }
+
             // While the level picker is open its buttons handle the input.
             if (levelPanel != null && levelPanel.activeSelf) return;
 
