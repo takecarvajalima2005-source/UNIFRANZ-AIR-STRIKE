@@ -49,6 +49,11 @@ namespace Shmup {
             if (fuelDrainEnabled) {
                 fuel -= fuelConsumptionRate * Time.deltaTime;
             }
+
+            // Quedarse sin combustible también cuesta una vida.
+            if (!deathSequencePlaying && fuelDrainEnabled && fuel <= 0f) {
+                Die();
+            }
         }
 
         public void AddFuel(float amount) {
@@ -81,6 +86,7 @@ namespace Shmup {
 
             if (hasExtraLife) {
                 Revive();
+                fuel = maxFuel;
                 SetVisualsActive(true);
                 SetControlsEnabled(true);
                 StartCoroutine(RespawnFlash());
@@ -96,6 +102,18 @@ namespace Shmup {
         void PlayDeathExplosion() {
             SoundManager.PlayExplosion();
             ExplosionLibrary.PlayShipExplosion(transform.position, 1.35f, 1.75f, 150, 1.55f);
+
+            // Cadena de fuego alrededor del avión: el mismo efecto en todos los niveles.
+            for (int i = 0; i < 4; i++) {
+                Vector3 offset = new Vector3(Random.Range(-1f, 1f), Random.Range(-0.5f, 0.9f), 0f);
+                ExplosionLibrary.PlayBurst(transform.position + offset,
+                    Random.Range(0.55f, 0.95f), 0.85f, 149, 1.4f);
+            }
+
+            // Explosión neón grande, como los efectos del nivel de Godzilla.
+            ExplosionLibrary.PlayNeonBurst(transform.position, 1.5f, 0.85f, 151, 1.9f);
+
+            ScreenShake.Shake(0.9f, 0.24f);
         }
 
         void SetControlsEnabled(bool value) {

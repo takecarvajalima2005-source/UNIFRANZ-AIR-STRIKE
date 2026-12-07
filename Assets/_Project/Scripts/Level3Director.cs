@@ -38,7 +38,7 @@ namespace Shmup {
             if (Instance == this) Instance = null;
             ClearLighting();
             ScreenShake.Stop();
-            SoundManager.StopGodzillaVoice();
+            SoundManager.StopAllRoars();
             SoundManager.StopGodzillaMusic();
         }
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Shmup {
     /// <summary>
@@ -71,6 +72,34 @@ namespace Shmup {
             BuildClips();
         }
 
+        void OnEnable() {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        void OnDisable() {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
+            // Ningún rugido debe arrastrarse de un nivel a otro.
+            StopAllRoars();
+        }
+
+        /// <summary>Corta el grito de Godzilla y el del dragón a la vez.</summary>
+        public static void StopAllRoars() {
+            if (Instance == null) return;
+
+            if (Instance.voiceSource != null) {
+                Instance.voiceSource.Stop();
+                Instance.voiceSource.clip = null;
+            }
+
+            if (Instance.dragonSource != null) {
+                Instance.dragonSource.Stop();
+                Instance.dragonSource.clip = null;
+            }
+        }
+
         void BuildClips() {
             shootClip = MakeTone("shoot", 0.11f, 1250f, 480f, Wave.Square, 0.45f);
             explosionClip = MakeNoise("explosion", 0.5f, 0.8f, 0.22f);
@@ -115,12 +144,25 @@ namespace Shmup {
         public static void PlayBoss() { if (Instance != null) Instance.Play(Instance.bossClip); }
         public static void PlayWin() { if (Instance != null) Instance.Play(Instance.winClip); }
         public static void PlayGameOver() { if (Instance != null) Instance.Play(Instance.gameOverClip); }
-        public static void PlayGodzillaRoar() { if (Instance != null) Instance.PlayVoice(Instance.roarClip); }
+        public static void PlayGodzillaRoar() {
+            if (Instance == null) return;
+
+            // Godzilla y el dragón nunca deben rugir a la vez.
+            StopDragonRoar();
+            Instance.PlayVoice(Instance.roarClip);
+        }
+
         public static void PlayBeam() { if (Instance != null) Instance.PlayVoice(Instance.beamClip); }
 
         /// <summary>Grito del dragón dorado (nivel 3) al disparar sus rayos.</summary>
         public static void PlayDragonRoar() {
             if (Instance == null || Instance.dragonSource == null || Instance.roarClip == null) return;
+
+            // Corta el rugido de Godzilla si todavía estuviera sonando.
+            if (Instance.voiceSource != null) {
+                Instance.voiceSource.Stop();
+                Instance.voiceSource.clip = null;
+            }
 
             Instance.dragonSource.Stop();
             Instance.dragonSource.clip = Instance.roarClip;

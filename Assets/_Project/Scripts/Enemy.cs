@@ -44,6 +44,13 @@ namespace Shmup {
                 // Explosión de 16 fases (avión destruido, restos y humo).
                 ExplosionLibrary.PlayShipExplosion(transform.position, 0.62f, 1.15f, 136, 1.25f);
 
+                // Segunda bola de fuego: la muerte se nota igual en todos los niveles.
+                ExplosionLibrary.PlayBurst(transform.position + new Vector3(0.16f, 0.06f, 0f),
+                    0.46f, 0.7f, 135, 1.3f);
+
+                // Destello neón, como los efectos del nivel de Godzilla.
+                ExplosionLibrary.PlayNeonBurst(transform.position, 0.5f, 0.35f, 134, 1.8f);
+
                 if (explosionPrefab != null) {
                     Instantiate(explosionPrefab, transform.position, Quaternion.identity);
                 }

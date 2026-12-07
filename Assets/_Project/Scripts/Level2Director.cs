@@ -41,12 +41,19 @@ namespace Shmup {
         [Tooltip("Altura del jefe durante el combate, como fracción de la cámara.")]
         [SerializeField] float finalHeight = 0.40f;
 
+        [Header("Regreso del jefe")]
+        [Tooltip("Segundos que tarda el jefe en volver desde arriba.")]
+        [SerializeField] float returnDuration = 0.9f;
+        [Tooltip("Impactos que aguanta el jefe en su fase final.")]
+        [SerializeField] int bossHits = 40;
+
         Boss boss;
         AlienBossWeapons weapons;
         EnemySpawner[] spawners;
         Sprite[] minionPool;
         bool introDone;
         bool finalStarted;
+        bool returning;
 
         public static Level2Director Instance { get; private set; }
 
@@ -117,10 +124,22 @@ namespace Shmup {
                     yield return null;
                 }
 
-                // Se queda visible durante la oleada de aliens, pero invulnerable
-                // y sin atacar hasta que llegue la fase final.
+                // Se retira hacia arriba y desaparece: vuelve cuando caigan
+                // todos sus aliens.
                 weapons.StopAttacking();
                 boss.SetInvulnerable(true);
+
+                Vector3 from = boss.transform.position;
+                Vector3 to = from + Vector3.up * Mathf.Max(1f, exitRise);
+                float exitElapsed = 0f;
+                while (exitElapsed < Mathf.Max(0.05f, exitDuration)) {
+                    exitElapsed += Time.deltaTime;
+                    float k = Mathf.Clamp01(exitElapsed / Mathf.Max(0.05f, exitDuration));
+                    boss.transform.position = Vector3.Lerp(from, to, k);
+                    yield return null;
+                }
+
+                boss.gameObject.SetActive(false);
             }
 
             // 2. Empiezan los 45 aliens.
@@ -137,12 +156,14 @@ namespace Shmup {
             if (!finalStarted) {
                 if (GameManager.Instance == null || !GameManager.Instance.BossSpawned) return;
 
-                // 3. El jefe final vuelve con el bucle de ataques.
+                // 3. El jefe final vuelve desde arriba con el bucle de ataques.
                 finalStarted = true;
 
                 if (boss != null) {
                     boss.SetMinionsEnabled(false);
+                    boss.SetHitsToKill(bossHits);
                     boss.SetInvulnerable(false);
+                    StartCoroutine(ReturnRoutine());
                 }
 
                 if (weapons != null) {
@@ -152,7 +173,32 @@ namespace Shmup {
 
             // El fondo y la cámara siguen avanzando: el jefe mantiene su
             // posición arriba para que la pelea se vea completa.
-            KeepBossOnScreen();
+            if (!returning) KeepBossOnScreen();
+        }
+
+        IEnumerator<object> ReturnRoutine() {
+            Camera cam = Camera.main;
+            if (boss == null || cam == null) yield break;
+
+            returning = true;
+            float targetY = cam.transform.position.y + cam.orthographicSize * finalHeight;
+            Vector3 start = new Vector3(cam.transform.position.x,
+                cam.transform.position.y + cam.orthographicSize + 3f, boss.transform.position.z);
+            boss.transform.position = start;
+
+            float elapsed = 0f;
+            while (elapsed < Mathf.Max(0.05f, returnDuration) && boss != null && boss.gameObject.activeInHierarchy) {
+                elapsed += Time.deltaTime;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Mathf.Max(0.05f, returnDuration)));
+
+                Vector3 position = boss.transform.position;
+                position.x = cam.transform.position.x;
+                position.y = Mathf.Lerp(start.y, targetY, k);
+                boss.transform.position = position;
+                yield return null;
+            }
+
+            returning = false;
         }
 
         void KeepBossOnScreen() {
