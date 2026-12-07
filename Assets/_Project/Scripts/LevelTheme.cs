@@ -12,10 +12,11 @@ namespace Shmup {
         public const int AvailableLevels = 9;
 
         /// <summary>
-        /// Niveles que se muestran y se juegan en la campaña. Los que solo eran
-        /// mapa (Potosí, Tarija y Beni) quedan ocultos hasta tener contenido.
+        /// Niveles que se muestran y se juegan en la campaña, en el orden de la
+        /// presentación. Los que solo eran mapa (Potosí, Tarija y Beni) quedan
+        /// ocultos hasta tener contenido. Santa Cruz (Godzilla) va tercero.
         /// </summary>
-        public static readonly int[] CampaignLevels = { 1, 2, 3, 4, 7, 9 };
+        public static readonly int[] CampaignLevels = { 1, 2, 7, 4, 3, 9 };
 
         public static bool IsPlayable(int level) {
             for (int i = 0; i < CampaignLevels.Length; i++) {
