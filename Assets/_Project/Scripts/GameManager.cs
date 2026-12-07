@@ -158,10 +158,18 @@ namespace Shmup {
                 gameObject.AddComponent<Level4Director>();
             }
 
-            // Niveles solo de mapa: Potosí, Tarija, Beni y Pando.
-            bool mapOnly = Level == 5 || Level == 6 || Level == 8 || Level == 9;
+            // Niveles solo de mapa: Potosí, Tarija y Beni.
+            bool mapOnly = Level == 5 || Level == 6 || Level == 8;
             if (mapOnly && GetComponent<MapPreviewDirector>() == null) {
                 gameObject.AddComponent<MapPreviewDirector>();
+            }
+
+            // Nivel 9 (Pando): nave madre alienígena como jefe final.
+            if (Level == 9 && GetComponent<Level9Director>() == null) {
+                Level9Director alienDirector = gameObject.AddComponent<Level9Director>();
+                if (DebugLaunch.HasFlag("-fastalien")) {
+                    alienDirector.EnableFastTest();
+                }
             }
 
             // Botones de pausa, play y sonido de disparo.

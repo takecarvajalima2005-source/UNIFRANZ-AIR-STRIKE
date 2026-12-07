@@ -325,6 +325,9 @@ namespace Shmup {
         /// <summary>Recibe el impacto de un disparo enemigo.</summary>
         public void TakeDamage(int amount) {
             if (!CanBeHit) return;
+            // Durante la pelea del dragón (nivel 3) los aliados no mueren:
+            // el dragón solo debe dañar al jugador.
+            if (DragonBoss.ActiveFight) return;
 
             hitsTaken++;
             flashTimer = 0.12f;
@@ -339,6 +342,8 @@ namespace Shmup {
         /// <summary>Godzilla derriba al dron (contacto o rayo).</summary>
         public void KillByBoss() {
             if (dead) return;
+            // El dragón del nivel 3 nunca derriba a los aliados.
+            if (DragonBoss.ActiveFight) return;
             Die();
         }
 

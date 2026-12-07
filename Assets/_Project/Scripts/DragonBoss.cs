@@ -28,7 +28,11 @@ namespace Shmup {
         [SerializeField] float beamDuration = 0.9f;
         [SerializeField] float chargedInterval = 7.5f;
         [SerializeField] int beamDamage = 1;
+        [Tooltip("Daño del súper rayo de las 3 cabezas a la vez.")]
+        [SerializeField] int superBeamDamage = 3;
         [SerializeField] float beamHitCooldown = 0.45f;
+
+        public static bool ActiveFight { get; private set; }
 
         [Header("Rayos")]
         [Tooltip("Ancho visual del rayo en unidades del mundo.")]
@@ -73,6 +77,8 @@ namespace Shmup {
         float clock;
         float flyT;
         float nextBeamHit;
+        int beamDamageNow = 1;
+        float beamWidthNow = 1f;
         bool fighting;
         bool setupDone;
         Coroutine fightRoutine;
@@ -155,6 +161,7 @@ namespace Shmup {
             }
 
             fighting = true;
+            ActiveFight = true;
             clock = 0f;
             flyT = 0f;
             if (fightRoutine != null) StopCoroutine(fightRoutine);
@@ -164,6 +171,7 @@ namespace Shmup {
         /// <summary>Detiene los rayos y el ataque (al morir o salir del nivel).</summary>
         public void StopFight() {
             fighting = false;
+            ActiveFight = false;
             if (fightRoutine != null) {
                 StopCoroutine(fightRoutine);
                 fightRoutine = null;
@@ -177,15 +185,15 @@ namespace Shmup {
 
         IEnumerator FightRoutine() {
             yield return new WaitForSeconds(firstAttackDelay + flyInTime);
+            int head = 0;
 
             while (fighting && boss != null && !boss.IsDefeated) {
-                // Dos ataques de una sola cabeza (varían de lado).
-                for (int i = 0; i < 2; i++) {
-                    yield return FireHeads(new[] { Random.Range(0, HeadCount) });
-                    yield return new WaitForSeconds(singleShotInterval);
-                }
+                // Ataque 1: rayo de una sola cabeza (se turnan las 3).
+                yield return FireHeads(new[] { head % HeadCount });
+                head++;
+                yield return new WaitForSeconds(singleShotInterval);
 
-                // Ataque cargado: SIEMPRE las 3 cabezas a la vez.
+                // Ataque 2: súper rayo cargado, SIEMPRE las 3 cabezas a la vez.
                 yield return ChargedAttack();
                 yield return new WaitForSeconds(chargedInterval);
             }
@@ -195,6 +203,8 @@ namespace Shmup {
             if (fighting == false) yield break;
 
             if (model != null) model.sprite = idleSprite;
+            beamDamageNow = beamDamage;
+            beamWidthNow = 1f;
             ActivateBeams(heads);
             yield return new WaitForSeconds(beamDuration);
             DeactivateAllBeams();
@@ -218,6 +228,8 @@ namespace Shmup {
                 model.sprite = idleSprite;
             }
 
+            beamDamageNow = superBeamDamage;
+            beamWidthNow = 1.45f;
             ActivateBeams(new[] { 0, 1, 2 });
             ScreenShake.Shake(0.35f, 0.16f);
             yield return new WaitForSeconds(beamDuration * 1.2f);
@@ -316,7 +328,7 @@ namespace Shmup {
 
                 // Ondulacion muy leve: el rayo sigue naciendo en la boca.
                 float pulse = 1f + Mathf.Sin(Time.time * 24f + i * 2.1f) * beamWidthPulse * grow;
-                float width = beamWidth * pulse * Mathf.Lerp(0.85f, 1f, grow);
+                float width = beamWidth * beamWidthNow * pulse * Mathf.Lerp(0.85f, 1f, grow);
 
                 beam.transform.localPosition = new Vector3(headX, headY - length * 0.5f, 0f);
                 beam.transform.localScale = new Vector3(width / spriteWidth, length / spriteHeight, 1f);
@@ -362,7 +374,7 @@ namespace Shmup {
                 if (Mathf.Abs(point.x - center.x) <= halfWidth &&
                     point.y <= center.y + halfHeight &&
                     point.y >= center.y - halfHeight) {
-                    player.TakeDamage(beamDamage);
+                    player.TakeDamage(beamDamageNow);
                     nextBeamHit = Time.time + beamHitCooldown;
                     return;
                 }

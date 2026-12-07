@@ -4,6 +4,9 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 public static class BuildGame {
+    /// <summary>Carpeta del proyecto, sin depender del directorio de trabajo del proceso.</summary>
+    static string ProjectRoot => Directory.GetParent(Application.dataPath).FullName;
+
     [MenuItem("Shmup/Build Windows")]
     public static void BuildWindows() {
         PlayerSettings.productName = "UNIFRANZ AIR STRIKE";
@@ -18,7 +21,7 @@ public static class BuildGame {
             scenes[i] = EditorBuildSettings.scenes[i].path;
         }
 
-        string folder = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "Shoot-Em-Up-Juego");
+        string folder = Path.Combine(ProjectRoot, "Builds", "Shoot-Em-Up-Juego");
         Directory.CreateDirectory(folder);
         string output = Path.Combine(folder, "Shoot-Em-Up.exe");
 
